@@ -1,7 +1,7 @@
 // Service worker: để mở được app khi mất mạng. Network-first nên online luôn là bản mới nhất,
 // cập nhật code không cần người dùng cài lại. Không bao giờ cache /api/pf (dữ liệu và phiên đăng nhập).
-const CACHE = 'famfin-shell-v3';
-const SHELL = ['/', '/parser.js', '/habits.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png'];
+const CACHE = 'famfin-shell-v4';
+const SHELL = ['/', '/parser.js', '/habits.js', '/md.js','/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

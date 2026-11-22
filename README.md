@@ -49,6 +49,10 @@ URL Apps Script và mã chung chỉ nằm ở server Vercel, không gửi xuốn
 
 Tab **Hằng ngày** (thanh tab dưới trên điện thoại, nút chuyển *Thống kê | Hằng ngày* trên máy tính): mỗi tài khoản tự lập việc (tập thể dục, đọc sách…), chọn các thứ trong tuần, tích khi xong, xem vòng tiến độ, chuỗi ngày liên tiếp và biểu đồ tỷ lệ hoàn thành 7/30 ngày. Dữ liệu nằm ở 2 tab `habits` và `habit_logs` trong Google Sheet (tự tạo lần đầu). **Cần dán `apps-script/Code.gs` mới và deploy phiên bản mới** để dùng chức năng này.
 
+## Cầu nguyện
+
+Trong **Tài khoản → Cầu nguyện** có 2 nút: *Cầu nguyện kinh tối* và *Xét mình xưng tội*, mở màn đọc từ 2 file Markdown `docs/v2.0/cau-nguyen/kinh-toi.md` và `huong-dan-xet-minh-xung-toi.md` (có chỉnh cỡ chữ, đọc được khi mất mạng sau lần mở đầu). Sửa hai file này là nội dung trong app đổi theo; `.vercelignore` chỉ đưa các file `.md` đó lên khi deploy.
+
 ## Thông báo trên điện thoại
 
 Trong **Tài khoản → Thông báo** (chỉ hiện trên điện thoại/máy tính bảng): bật để nhận thông báo khi người khác trong nhà ghi **khoản chi mới**, và **nhắc việc hằng ngày lúc 20:00** nếu còn việc chưa tích. iPhone cần *Thêm vào MH chính* và iOS 16.4 trở lên.

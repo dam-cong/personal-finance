@@ -19,10 +19,10 @@ const remind = require('./api/remind');
 const types = {
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css',
   '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png',
-  '.ico': 'image/x-icon', '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.md': 'text/markdown; charset=utf-8',
 };
 // Chỉ phục vụ các file của app, không lộ .env.local, api/, tests/...
-const PUBLIC = /^\/(index\.html|parser\.js|habits\.js|sw\.js|favicon\.ico|manifest\.webmanifest|icons\/[\w.-]+)?$/;
+const PUBLIC = /^\/(index\.html|parser\.js|habits\.js|md\.js|sw\.js|favicon\.ico|manifest\.webmanifest|icons\/[\w.-]+|docs\/v2\.0\/cau-nguyen\/[\w.-]+\.md)?$/;
 
 http.createServer((req, res) => {
   const url = (req.url || '/').split('?')[0];

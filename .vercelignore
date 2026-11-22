@@ -2,7 +2,13 @@
 .git/
 apps-script/
 tests/
-docs/
+# Loại tài liệu khi deploy, chỉ giữ các file .md cầu nguyện mà app đọc trực tiếp
+docs/*
+!docs/v2.0/
+docs/v2.0/*
+!docs/v2.0/cau-nguyen/
+docs/v2.0/cau-nguyen/*
+!docs/v2.0/cau-nguyen/*.md
 simple/
 CLAUDE.md
 README.md

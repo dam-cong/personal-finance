@@ -424,6 +424,71 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   .nbtns { display: flex; justify-content: center; }
   .ntests { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .ntests .pill { padding: 10px 8px; font-size: 12px; }
+  /* cầu nguyện: khối nút ở màn Tài khoản + màn đọc toàn màn hình */
+  .prayer { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+  .reader { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; background: var(--bg); }
+  #tocSheet { z-index: 90; }
+  .rhead { flex: none; display: flex; align-items: center; gap: 8px; color: #fff; padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
+           background: linear-gradient(135deg, var(--primary), var(--primary-dark)); }
+  .standalone .rhead { padding-top: calc(26px + env(safe-area-inset-top, 0px)); }
+  .rhead h2 { flex: 1; min-width: 0; margin: 0; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rback, .rtoc { width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(255,255,255,.18); color: #fff; display: grid; place-items: center; flex: none; }
+  .rfs { display: flex; gap: 6px; flex: none; }
+  .rfs button { height: 38px; min-width: 40px; border: 0; border-radius: 9999px; background: rgba(255,255,255,.18); color: #fff; font-weight: 800; font-size: 14px; padding: 0 8px; }
+  .rback:active, .rtoc:active, .rfs button:active { background: rgba(255,255,255,.3); }
+  .rprog { flex: none; height: 3px; background: var(--line); }
+  .rprog i { display: block; height: 100%; width: 0; background: var(--primary); transition: width .1s linear; }
+  .rbody { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 14px calc(32px + var(--safe-b)); overscroll-behavior: contain; -webkit-user-select: text; user-select: text; }
+
+  /* tài liệu: chữ có chân cho dễ đọc kinh, tiêu đề chữ không chân */
+  .doc { max-width: 720px; margin: 0 auto; font-family: "Noto Serif", "Times New Roman", Times, serif; /* không dùng Georgia: thiếu các chữ tiếng Việt có hai dấu */ font-size: var(--rfs, 17px); line-height: 1.8; }
+  .doc h1, .doc h2, .doc summary, .doc .num, .doc .toc { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .doc .hero-doc { position: relative; overflow: hidden; border-radius: 24px; color: #fff; padding: 22px 20px; margin: 0 0 14px;
+                   background: linear-gradient(135deg, var(--primary), var(--primary-dark)); }
+  .doc .hero-doc::after { content: ""; position: absolute; width: 150px; height: 150px; right: -40px; top: -60px; border-radius: 50%; background: rgba(255,255,255,.1); }
+  .doc .hero-doc h1 { position: relative; z-index: 1; margin: 0; font-size: 1.3em; line-height: 1.35; letter-spacing: -.2px; }
+  .doc > p { margin: 0 4px 1em; color: var(--muted); }
+  .doc .sec { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 16px 16px 14px; margin: 0 0 14px; scroll-margin-top: 8px; }
+  .doc .sec > h2, .doc summary { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 1.02em; line-height: 1.35; font-weight: 800; }
+  .doc .sec > h2 { color: var(--text); }
+  .doc .num { flex: none; min-width: 2.4em; height: 2.4em; padding: 0 .55em; border-radius: 9999px; display: grid; place-items: center; font-size: .8em; font-weight: 800;
+              color: var(--primary); background: color-mix(in srgb, var(--primary) 13%, var(--card)); }
+  .doc .nonum::before { content: ""; flex: none; width: 5px; height: 1.3em; border-radius: 5px; background: var(--primary); }
+  .doc p { margin: 0 0 .9em; }
+  .doc blockquote { margin: 0 0 .9em; padding: .9em 1.05em; border-left: 4px solid var(--primary); border-radius: 6px 18px 18px 6px;
+                    background: color-mix(in srgb, var(--primary) 7%, var(--card)); }
+  .doc blockquote p:last-child { margin-bottom: 0; }
+  .doc .sec > blockquote:last-child, .doc .sec > p:last-child { margin-bottom: 0; }
+  /* bài kinh trong thẻ hiện như văn bản thường (giống phần Xét mình, và giống Kinh Vực sâu không có dấu >); khối tô màu chỉ dành cho câu Kinh Thánh trong mục thu gọn */
+  .doc .sec > blockquote { background: none; border: 0; padding: 0; border-radius: 0; }
+  /* dòng gợi ý kết thúc bằng dấu ":" (vd. "Hãy bắt đầu đọc kinh bằng…:") in nghiêng để phân biệt với lời kinh */
+  .doc p.lead { font-style: italic; margin-bottom: .6em; }
+  .doc ul { margin: .2em 0 .9em; padding-left: 1.25em; }
+  .doc li { margin: .3em 0; }
+  .doc li ul { margin: .2em 0; }
+
+  /* mỗi điều răn là một mục thu gọn được; câu hỏi xét mình đánh số */
+  .doc details.acc { border-top: 1px solid var(--line); margin: 0; padding: 0; }
+  .doc details.acc:first-of-type { margin-top: 4px; }
+  .doc summary { margin: 0; padding: 12px 0; cursor: pointer; list-style: none; -webkit-user-select: none; user-select: none; }
+  .doc summary::-webkit-details-marker { display: none; }
+  .doc summary .tt { flex: 1; min-width: 0; font-weight: 700; }
+  .doc summary .chev { flex: none; color: var(--muted); transition: transform .2s; }
+  .doc details[open] > summary .chev { transform: rotate(90deg); }
+  .doc .accbody { padding: 0 0 12px; }
+  .doc .accbody ul { list-style: none; padding-left: 0; counter-reset: q; }
+  .doc .accbody li { counter-increment: q; position: relative; padding-left: 2.3em; margin: .55em 0; }
+  .doc .accbody li::before { content: counter(q); position: absolute; left: 0; top: .28em; width: 1.7em; height: 1.7em; border-radius: 50%; display: grid; place-items: center;
+                             font: 800 .72em system-ui, sans-serif; color: var(--primary); background: color-mix(in srgb, var(--primary) 13%, var(--card)); }
+  .doc .state { text-align: center; color: var(--muted); padding: 2em 1em; font-family: system-ui, sans-serif; }
+
+  /* mục lục */
+  .toc { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; min-height: 0; max-height: calc(92dvh - 190px); } /* danh sách tự cuộn, nút Đóng luôn thấy */
+  .toc button { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent; text-align: left; padding: 10px 8px; border-radius: 14px; font-size: 15px; font-weight: 600; }
+  .toc button:active { background: var(--soft); }
+  .toc .l3 { padding-left: 26px; font-size: 14px; font-weight: 500; color: var(--muted); }
+  .toc .num { flex: none; min-width: 2.4em; height: 2.2em; padding: 0 .5em; border-radius: 9999px; display: grid; place-items: center; font-size: .8em; font-weight: 800;
+              color: var(--primary); background: color-mix(in srgb, var(--primary) 13%, var(--card)); }
   .presets.scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .presets.scroll::-webkit-scrollbar { display: none; }
   .presets button { flex: none; }
@@ -467,7 +532,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     /* cảm giác app: không kéo nảy cả trang, không zoom đúp, không bôi chọn UI */
     html, body { overscroll-behavior: none; }
     body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-    input, textarea, select, .bub, .tx { -webkit-user-select: text; user-select: text; }
+    input, textarea, select, .bub, .tx, .doc { -webkit-user-select: text; user-select: text; }
     button, select, .bub, .tx { touch-action: manipulation; }
   }
   @media (min-width: 1024px) {
@@ -553,6 +618,11 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
       </div>
       <button class="btn withic hidden" id="btnNotifOn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Bật thông báo</button>
       <div class="syncinfo" id="notifInfo"></div>
+    </div>
+    <div class="prayer">
+      <div class="field"><label>Cầu nguyện</label></div>
+      <button class="btn withic" id="btnPrayNight" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Cầu nguyện kinh tối</button>
+      <button class="btn withic" id="btnPrayConfess" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>Xét mình xưng tội</button>
     </div>
     <button class="btn withic" id="acctConfig" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Cấu hình nhà</button>
     <button class="btn danger withic" id="acctLogout" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>Đăng xuất</button>
@@ -732,8 +802,29 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
 
 <div id="toast" role="status"><span id="toastTxt"></span><button id="toastBtn" type="button">Hoàn tác</button></div>
 
+<div class="reader hidden" id="reader" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+  <header class="rhead">
+    <button class="rback" id="readerBack" type="button" aria-label="Quay lại"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+    <h2 id="readerTitle"></h2>
+    <button class="rtoc" id="readerToc" type="button" aria-label="Mục lục"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg></button>
+    <div class="rfs"><button type="button" id="rfsMinus" aria-label="Giảm cỡ chữ">A−</button><button type="button" id="rfsPlus" aria-label="Tăng cỡ chữ">A+</button></div>
+  </header>
+  <div class="rprog" aria-hidden="true"><i id="rprogFill"></i></div>
+  <div class="rbody" id="readerBody"><article class="doc" id="readerDoc"></article></div>
+</div>
+
+<div class="sheet hidden" id="tocSheet" role="dialog" aria-modal="true" aria-label="Mục lục">
+  <div class="sheetcard">
+    <div class="grab"></div>
+    <h2>Mục lục</h2>
+    <div class="toc" id="tocList"></div>
+    <button class="btn" id="tocClose" type="button">Đóng</button>
+  </div>
+</div>
+
 <script src="parser.js"></script>
 <script src="habits.js"></script>
+<script src="md.js"></script>
 <script>
 (function () {
   'use strict';
@@ -2116,6 +2207,171 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
       if (g) { show('app'); gotoTab(g[1]); }
     }
   });
+
+  /* ---------- Cầu nguyện: đọc 2 file .md ngay trong app ---------- */
+  var PRAYERS = {
+    night: { title: 'Cầu nguyện kinh tối', url: '/docs/v2.0/cau-nguyen/kinh-toi.md' },
+    confess: { title: 'Xét mình xưng tội', url: '/docs/v2.0/cau-nguyen/huong-dan-xet-minh-xung-toi.md' }
+  };
+  var prayerCache = {}, readerOpen = false, readerKey = '';
+  var rfs = Math.max(14, Math.min(26, +store.get('pf_rfs') || 17));
+  function applyRfs() { $('readerBody').style.setProperty('--rfs', rfs + 'px'); }
+
+  // Dựng DOM từ cây Markdown bằng textContent (không dùng innerHTML nên an toàn)
+  function mdInline(parent, parts) {
+    parts.forEach(function (x) {
+      var node = document.createTextNode(x.text);
+      if (x.i) { var em = document.createElement('em'); em.appendChild(node); node = em; }
+      if (x.b) { var st = document.createElement('strong'); st.appendChild(node); node = st; }
+      parent.appendChild(node);
+    });
+  }
+  function mdList(parent, ul) {
+    var el = document.createElement('ul');
+    ul.items.forEach(function (it) {
+      var li = document.createElement('li');
+      mdInline(li, it.inline);
+      if (it.children) mdList(li, it.children);
+      el.appendChild(li);
+    });
+    parent.appendChild(el);
+  }
+  function mdBlocks(parent, list) {
+    list.forEach(function (b) {
+      if (b.t === 'h') { var hd = document.createElement('h' + Math.min(b.level, 3)); mdInline(hd, b.inline); parent.appendChild(hd); }
+      else if (b.t === 'p') {
+        var pp = document.createElement('p'); mdInline(pp, b.inline);
+        if (/:$/.test(pp.textContent.trim())) pp.className = 'lead';
+        parent.appendChild(pp);
+      }
+      else if (b.t === 'quote') { var bq = document.createElement('blockquote'); mdBlocks(bq, b.blocks); parent.appendChild(bq); }
+      else if (b.t === 'ul') mdList(parent, b);
+    });
+  }
+  // Dựng tài liệu: tiêu đề # thành banner, mỗi ## thành một thẻ, mỗi ### thành mục thu gọn được
+  var readerToc = [];
+  function plain(parts) { return parts.map(function (x) { return x.text; }).join(''); }
+  // Tách số thứ tự (2.3 / III / VI và IX) khỏi tiêu đề để hiện thành huy hiệu
+  function headParts(parts) {
+    var t = plain(parts), m = /^(\d+(?:\.\d+)*)\.?\s+(.*)$/.exec(t);
+    if (m) return { num: m[1], title: m[2] };
+    m = /^Điều Răn ([IVX]+(?: và [IVX]+)?)\s+—\s+(.*)$/.exec(t);
+    if (m) return { num: m[1], title: m[2] };
+    return { num: '', title: t };
+  }
+  function headLabel(tag, parts) {
+    var p = headParts(parts), el = document.createElement(tag);
+    if (p.num) el.appendChild(h('span', 'num', p.num)); else el.className = 'nonum';
+    el.appendChild(h('span', 'tt', p.title));
+    return { el: el, info: p };
+  }
+  function buildDoc(blocks) {
+    var doc = $('readerDoc'); doc.textContent = ''; readerToc = [];
+    var sec = null, target = doc;
+    blocks.forEach(function (b) {
+      if (b.t === 'h' && b.level === 1) {
+        var hero = h('header', 'hero-doc'), t1 = document.createElement('h1');
+        mdInline(t1, b.inline); hero.appendChild(t1); doc.appendChild(hero);
+        sec = null; target = doc; return;
+      }
+      if (b.t === 'h' && b.level === 2) {
+        var lab = headLabel('h2', b.inline);
+        sec = h('section', 'sec'); sec.appendChild(lab.el); doc.appendChild(sec); target = sec;
+        readerToc.push({ level: 2, num: lab.info.num, title: lab.info.title, el: sec });
+        return;
+      }
+      if (b.t === 'h') {
+        if (!sec) { sec = h('section', 'sec'); doc.appendChild(sec); }
+        var det = document.createElement('details'); det.className = 'acc';
+        var sm = document.createElement('summary'), l3 = headLabel('div', b.inline);
+        while (l3.el.firstChild) sm.appendChild(l3.el.firstChild);
+        var chev = h('span', 'chev'); chev.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>';
+        sm.appendChild(chev); det.appendChild(sm);
+        var body = h('div', 'accbody'); det.appendChild(body); sec.appendChild(det); target = body;
+        readerToc.push({ level: 3, num: l3.info.num, title: l3.info.title, el: det });
+        return;
+      }
+      mdBlocks(target, [b]);
+    });
+  }
+  function updateProg() {
+    var b = $('readerBody'), max = b.scrollHeight - b.clientHeight;
+    $('rprogFill').style.width = (max > 0 ? Math.min(100, b.scrollTop * 100 / max) : 0) + '%';
+  }
+  var progTick = 0;
+  $('readerBody').addEventListener('scroll', function () {
+    if (progTick) return;
+    progTick = requestAnimationFrame(function () { progTick = 0; updateProg(); });
+  }, { passive: true });
+  $('readerDoc').addEventListener('toggle', updateProg, true);
+
+  function openToc() {
+    var list = $('tocList'); list.textContent = '';
+    readerToc.forEach(function (e) {
+      var b = h('button', e.level === 3 ? 'l3' : ''); b.type = 'button';
+      if (e.num) b.appendChild(h('span', 'num', e.num));
+      b.appendChild(h('span', '', e.title));
+      b.addEventListener('click', function () {
+        $('tocSheet').classList.add('hidden');
+        if (e.el.tagName === 'DETAILS') e.el.open = true;
+        e.el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      list.appendChild(b);
+    });
+    if (!readerToc.length) list.appendChild(h('div', 'syncinfo', 'Tài liệu này chưa có mục lục.'));
+    $('tocSheet').classList.remove('hidden');
+  }
+  $('readerToc').addEventListener('click', openToc);
+  $('tocClose').addEventListener('click', function () { $('tocSheet').classList.add('hidden'); });
+  $('tocSheet').addEventListener('click', function (e) { if (e.target === this) this.classList.add('hidden'); });
+  function renderReader(text) {
+    if (!window.PFMd) { showReaderState('Thiếu thành phần hiển thị (md.js). Hãy tải lại trang.'); return; }
+    buildDoc(PFMd.parse(text));
+    updateProg();
+  }
+  function showReaderState(text, retry) {
+    var doc = $('readerDoc'); doc.textContent = '';
+    var box = h('div', 'state', text);
+    if (retry) {
+      var b = h('button', 'btn', 'Thử lại'); b.type = 'button'; b.style.marginTop = '14px';
+      b.addEventListener('click', function () { loadReader(readerKey); });
+      box.appendChild(document.createElement('br')); box.appendChild(b);
+    }
+    doc.appendChild(box);
+  }
+  // Luôn tải bản mới nhất; có bản cũ trong bộ nhớ thì hiện ngay rồi cập nhật khi tải xong
+  function loadReader(key) {
+    if (prayerCache[key]) renderReader(prayerCache[key]); else showReaderState('Đang tải…');
+    fetch(PRAYERS[key].url).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.text();
+    }).then(function (t) {
+      var changed = prayerCache[key] !== t;
+      prayerCache[key] = t;
+      if (readerOpen && readerKey === key && changed) renderReader(t);
+    }).catch(function () {
+      if (readerOpen && readerKey === key && !prayerCache[key]) showReaderState('Không tải được nội dung. Hãy kiểm tra kết nối rồi thử lại.', true);
+    });
+  }
+  function openReader(key) {
+    readerKey = key; readerOpen = true;
+    $('readerTitle').textContent = PRAYERS[key].title;
+    $('reader').classList.remove('hidden');
+    $('readerBody').scrollTop = 0; $('rprogFill').style.width = '0%';
+    applyRfs();
+    try { history.pushState({ reader: 1 }, ''); } catch (e) {} // nút Quay lại của máy đóng màn đọc
+    loadReader(key);
+  }
+  function closeReader() { readerOpen = false; $('reader').classList.add('hidden'); $('tocSheet').classList.add('hidden'); }
+  $('btnPrayNight').addEventListener('click', function () { openReader('night'); });
+  $('btnPrayConfess').addEventListener('click', function () { openReader('confess'); });
+  $('readerBack').addEventListener('click', function () {
+    if (history.state && history.state.reader) history.back(); else closeReader();
+  });
+  window.addEventListener('popstate', function () { if (readerOpen) closeReader(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && readerOpen) $('readerBack').click(); });
+  $('rfsMinus').addEventListener('click', function () { rfs = Math.max(14, rfs - 1); store.set('pf_rfs', String(rfs)); applyRfs(); });
+  $('rfsPlus').addEventListener('click', function () { rfs = Math.min(26, rfs + 1); store.set('pf_rfs', String(rfs)); applyRfs(); });
 
   /* ---------- Khởi động ---------- */
   state.session = store.get('pf_session'); state.user = store.get('pf_user');
