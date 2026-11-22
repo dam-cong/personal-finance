@@ -2,13 +2,12 @@
 .git/
 apps-script/
 tests/
-# Loại tài liệu khi deploy, chỉ giữ các file .md cầu nguyện mà app đọc trực tiếp
-docs/*
-!docs/v2.0/
-docs/v2.0/*
-!docs/v2.0/cau-nguyen/
-docs/v2.0/cau-nguyen/*
-!docs/v2.0/cau-nguyen/*.md
+# Loại tài liệu khi deploy. Cố ý liệt kê từng mục, KHÔNG dùng dấu "!" (Vercel xử lý không ổn):
+# thư mục docs/v2.0/cau-nguyen/ không bị loại vì app đọc trực tiếp 2 file .md ở đó.
+docs/README.md
+docs/v1.0/
+docs/v2.0/*.md
+docs/v2.0/image/
 simple/
 CLAUDE.md
 README.md
