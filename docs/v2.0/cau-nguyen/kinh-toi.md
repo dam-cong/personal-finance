@@ -10,13 +10,15 @@ Hãy bắt đầu đọc kinh tối trước khi ngủ bằng việc làm dấu 
 >
 > **Amen.**
 
-## 2.2. Đọc Kinh Đức Chúa Thánh Thần
+## 2.2. Kinh Đức Chúa Thánh Thần
 
 Tiếp theo, tín hữu cần đọc Kinh cầu xin Đức Chúa Thánh Thần soi sáng:
 
-> Chúng con lạy ơn Đức Chúa Thánh Thần thiêng liêng sáng láng vô cùng. Chúng con xin Đức Chúa Thánh Thần xuống đầy lòng chúng con, là kẻ tin cậy Đức Chúa Trời, và đốt lửa kính mến Đức Chúa Trời trong lòng chúng con, chúng con xin Đức Chúa Trời cho Đức Chúa Thánh Thần xuống, sửa lại mọi sự trong ngoài chúng con.
+> Chúng con lạy ơn Đức Chúa Thánh Thần thiêng liêng sáng láng vô cùng. Chúng con xin Đức Chúa Thánh Thần xuống, đầy lòng chúng con là kẻ tin cậy Đức Chúa Trời, và đốt lửa kính mến Đức Chúa Trời trong lòng chúng con; chúng con xin Đức Chúa Trời cho Đức Chúa Thánh Thần xuống.
 >
-> Chúng con cầu cùng Đức Chúa Trời xưa đã cho Đức Chúa Thánh Thần xuống soi lòng dạy dỗ các thánh Tông đồ, thì rầy chúng con cũng xin Đức Chúa Trời cho Đức Chúa Thánh Thần lại xuống yên ủi dạy dỗ chúng con làm những việc lành; vì công nghiệp vô cùng Đức Chúa Giêsu Kitô là Chúa chúng con.
+> *– Sửa lại mọi sự trong ngoài chúng con.*
+>
+> Chúng con cầu cùng Đức Chúa Trời xưa đã cho Đức Chúa Thánh Thần xuống soi lòng dậy dỗ các Thánh Tông Đồ, thì rầy chúng con cũng xin Đức Chúa Trời cho Đức Chúa Thánh Thần lại xuống, yên ủi dạy dỗ chúng con làm những việc lành, vì công nghiệp vô cùng Đức Chúa Giêsu Kitô là Chúa chúng con.
 >
 > **Amen.**
 
@@ -28,7 +30,7 @@ Tiếp theo, tín hữu cần đọc Kinh cầu xin Đức Chúa Thánh Thần s
 >
 > **Amen.**
 
-## 2.4. Đọc Kinh Sấp Mình
+## 2.4. Kinh Sấp Mình
 
 Đọc Kinh Sấp Mình để thờ lạy Chúa, tin rằng Người ở khắp mọi nơi và hằng nghe lời cầu nguyện:
 
@@ -38,7 +40,7 @@ Tiếp theo, tín hữu cần đọc Kinh cầu xin Đức Chúa Thánh Thần s
 >
 > **Amen.**
 
-## 2.5. Đọc Kinh Lạy Cha
+## 2.5. Kinh Lạy Cha
 
 Đọc Kinh Lạy Cha để tôn vinh Thiên Chúa:
 
@@ -46,7 +48,7 @@ Tiếp theo, tín hữu cần đọc Kinh cầu xin Đức Chúa Thánh Thần s
 >
 > **Amen.**
 
-## 2.6. Đọc Kinh Kính Mừng
+## 2.6. Kinh Kính Mừng
 
 Tiếp tục đọc kinh tối trước khi ngủ với kinh Kính Mừng để tôn kính Đức Mẹ:
 
@@ -54,7 +56,9 @@ Tiếp tục đọc kinh tối trước khi ngủ với kinh Kính Mừng để 
 >
 > **Amen.**
 
-## 2.7. Đọc Kinh Sáng Danh
+{{counter: Kính Mừng}}
+
+## 2.7. Kinh Sáng Danh
 
 Đọc kinh Sáng Danh để tôn vinh Ba Ngôi Thiên Chúa:
 
@@ -62,7 +66,17 @@ Tiếp tục đọc kinh tối trước khi ngủ với kinh Kính Mừng để 
 >
 > **Amen.**
 
-## 2.8. Kinh Thánh Thiên Thần Bản Mệnh
+## 2.8. Kinh Lạy Nữ Vương
+
+Đọc Kinh Lạy Nữ Vương để dâng lời kêu cầu lên Đức Mẹ:
+
+> Lạy Nữ Vương, Mẹ nhân lành, làm cho chúng con được sống, được vui, được cậy, thân lạy Mẹ! Chúng con, con cháu E-và ở chốn khách đầy kêu đến cùng Bà, chúng con ở nơi khóc lóc than thở kêu khẩn Bà thương.
+>
+> Hỡi ôi! Bà là Chủ bầu chúng con, xin ghé mắt thương xem chúng con. Đến sau khỏi đày, xin cho chúng con được thấy Đức Chúa Giêsu con lòng Bà gồm phúc lạ. Ôi khoan thay, nhân thay, dịu thay, Thánh Maria trọn đời đồng trinh.
+>
+> **Amen.**
+
+## 2.9. Kinh Thánh Thiên Thần Bản Mệnh
 
 Đọc Kinh Thánh Thiên Thần Bản Mệnh để cảm tạ và xin Thiên thần gìn giữ mình cả ban ngày lẫn ban đêm:
 
@@ -70,7 +84,7 @@ Tiếp tục đọc kinh tối trước khi ngủ với kinh Kính Mừng để 
 >
 > **Amen.**
 
-## 2.9. Đọc Kinh Phó Dâng
+## 2.10. Kinh Phó Dâng
 
 Kết thúc việc đọc kinh tối trước khi ngủ với kinh Phó Dâng, giao phó bản thân cho Chúa:
 
@@ -78,7 +92,7 @@ Kết thúc việc đọc kinh tối trước khi ngủ với kinh Phó Dâng, g
 >
 > **Amen.**
 
-## 2.10. Kinh Khấn Thánh Giêrađô
+## 2.11. Kinh Khấn Thánh Giêrađô
 
 Đọc Kinh Khấn Thánh Giêrađô để xin thánh nhân cầu bầu cho điều riêng mình đang cần:
 
@@ -88,7 +102,7 @@ Kết thúc việc đọc kinh tối trước khi ngủ với kinh Phó Dâng, g
 >
 > **Amen.**
 
-## 2.11. Kinh Chân Phước Phanxicô Xaviê Trương Bửu Diệp
+## 2.12. Kinh Chân Phước Phanxicô Xaviê Trương Bửu Diệp
 
 Đọc kinh Chân Phước Phanxicô Xaviê Trương Bửu Diệp để tạ ơn Chúa và xin chân phước cầu bầu:
 
@@ -100,13 +114,13 @@ Kết thúc việc đọc kinh tối trước khi ngủ với kinh Phó Dâng, g
 >
 > Là một tông đồ luôn thao thức loan báo Tin Mừng, ngài phản chiếu lòng thương xót của Chúa đối với anh chị em lương dân và những ai nghèo khổ về phần xác cũng như phần hồn.
 >
-> Thân lạy Chân phước Phanxicô Xaviê Trương Bửu Diệp, xin cầu bầu cùng Chúa cho chúng con ...... (thinh lặng dâng ước nguyện riêng)
+> Thân lạy Chân phước Phanxicô Xaviê Trương Bửu Diệp, xin cầu bầu cùng Chúa cho chúng con ...... (kể ra điều mình muốn xin)
 >
 > Xin cho chúng con luôn vững vàng trong niềm tin, nồng nàn trong lòng mến Chúa, và quảng đại quên mình phục vụ tha nhân.
 >
 > **Amen.**
 
-## 2.12. Kinh Ông Thánh Vicente
+## 2.13. Kinh Ông Thánh Vicente
 
 Đọc Kinh Ông Thánh Vicente để xin thánh nhân bầu chữa cho phần hồn và phần xác:
 
@@ -118,7 +132,7 @@ Kết thúc việc đọc kinh tối trước khi ngủ với kinh Phó Dâng, g
 >
 > **Amen.**
 
-## 2.13. Kinh Thánh Phêrô
+## 2.14. Kinh Thánh Phêrô
 
 Đọc Kinh Thánh Phêrô để xin Tông đồ cả cầu bầu, gìn giữ và dẫn đưa mình về thiên đàng:
 
@@ -126,7 +140,7 @@ Kết thúc việc đọc kinh tối trước khi ngủ với kinh Phó Dâng, g
 >
 > **Amen.**
 
-## 2.14. Kinh Thánh Gia
+## 2.15. Kinh Thánh Gia
 
 Đọc Kinh Thánh Gia để dâng gia đình lên Chúa Giêsu, Đức Maria và thánh Giuse:
 
@@ -142,7 +156,7 @@ Kết thúc việc đọc kinh tối trước khi ngủ với kinh Phó Dâng, g
 >
 > **Amen.**
 
-## 2.15. Kinh Vực sâu
+## 2.16. Kinh Vực sâu
 
 Đọc Kinh Vực sâu để cầu nguyện cho các linh hồn đã qua đời:
 
@@ -156,7 +170,7 @@ Lạy ơn Đức Chúa Giêsu, Chúa đã phán dạy rằng, con hãy xin thì 
 
 **Amen.**
 
-## 2.16. Đọc Kinh Cảm Ơn
+## 2.17. Kinh Cảm Ơn
 
 Đọc kinh tối trước khi ngủ, hãy bày tỏ lòng biết ơn với kinh Cảm Ơn:
 

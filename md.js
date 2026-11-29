@@ -24,6 +24,7 @@
 
   var BULLET = /^\s*[-+*]\s+/;
   var HEADING = /^(#{1,6})\s+(.*)$/;
+  var COUNTER = /^\{\{counter(?::\s*(.+?))?\}\}\s*$/; // dòng riêng "{{counter: Tên}}" = chèn bộ đếm +/-
 
   function list(lines) {
     var rootUl = { t: 'ul', items: [] };
@@ -66,8 +67,10 @@
         out.push(list(items));
         continue;
       }
+      var cm = COUNTER.exec(line);
+      if (cm) { out.push({ t: 'counter', label: (cm[1] || '').trim() }); i++; continue; }
       var p = [];
-      while (i < lines.length && !/^\s*$/.test(lines[i]) && !HEADING.test(lines[i]) && !/^>/.test(lines[i]) && !BULLET.test(lines[i])) {
+      while (i < lines.length && !/^\s*$/.test(lines[i]) && !HEADING.test(lines[i]) && !/^>/.test(lines[i]) && !BULLET.test(lines[i]) && !COUNTER.test(lines[i])) {
         p.push(lines[i].trim()); i++;
       }
       out.push({ t: 'p', inline: inline(p.join(' ')) });

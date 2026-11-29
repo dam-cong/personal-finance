@@ -71,6 +71,8 @@ Mở site bằng trình duyệt điện thoại rồi **Thêm vào màn hình ch
 node dev-server.js
 ```
 
+Trên Windows có thể **bấm đôi `run.bat`** (hoặc `npm start`): script tự kiểm tra Node.js, `.env.local`, cài thư viện lần đầu, rồi chạy server và mở trình duyệt. Chạy cổng khác: `run.bat 3000`.
+
 Mở http://localhost:8000. (Không cần đăng nhập Vercel; hoặc dùng `npx vercel dev` nếu đã đăng nhập.)
 
 ## Kiểm thử

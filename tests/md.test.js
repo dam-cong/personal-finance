@@ -31,6 +31,13 @@ test('blocks: danh sách lồng nhau', () => {
   assert.strictEqual(b[0].items[1].children, null);
 });
 
+test('counter: dòng {{counter: Tên}} thành khối bộ đếm, không dính vào đoạn văn', () => {
+  const b = MD.parse('Đoạn trước\n{{counter: Kính Mừng}}\nĐoạn sau\n\n{{counter}}\n');
+  assert.deepStrictEqual(b.map((x) => x.t), ['p', 'counter', 'p', 'counter']);
+  assert.strictEqual(b[1].label, 'Kính Mừng');
+  assert.strictEqual(b[3].label, '');
+});
+
 test('dòng bắt đầu bằng * dính chữ không bị coi là danh sách', () => {
   const b = MD.parse('*– Sửa lại mọi sự trong ngoài chúng con.*\n');
   assert.strictEqual(b[0].t, 'p');

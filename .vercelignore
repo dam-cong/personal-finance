@@ -15,3 +15,4 @@ README.md
 .env.*
 *.log
 dev-server.js
+run.bat

@@ -482,6 +482,27 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
                              font: 800 .72em system-ui, sans-serif; color: var(--primary); background: color-mix(in srgb, var(--primary) 13%, var(--card)); }
   .doc .state { text-align: center; color: var(--muted); padding: 2em 1em; font-family: system-ui, sans-serif; }
 
+  /* bộ đếm +/- (vd. đếm Kinh Kính Mừng): nút lớn, bấm liên tục không bôi chọn/zoom */
+  .pcount { margin: 4px 0 2px; padding: 9px 12px 8px; border-radius: 16px; text-align: center; font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: color-mix(in srgb, var(--primary) 8%, var(--card)); -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+  .pc-title { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .pc-main { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 4px 0 4px; }
+  .pc-num { min-width: 84px; font-size: 36px; font-weight: 800; line-height: 1; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+  .pc-num small { font-size: 15px; font-weight: 700; color: var(--muted); letter-spacing: 0; }
+  .pc-btn { flex: none; border: 0; border-radius: 50%; display: grid; place-items: center; font-weight: 800; line-height: 1; transition: transform .1s; }
+  .pc-btn:active { transform: scale(.9); }
+  .pc-btn.minus { width: 38px; height: 38px; font-size: 22px; background: var(--card); color: var(--muted); box-shadow: 0 1px 0 var(--line); }
+  .pc-btn.plus { width: 54px; height: 54px; font-size: 32px; background: var(--primary); color: #fff; box-shadow: 0 10px 18px -10px var(--primary); }
+  .pc-track { height: 6px; border-radius: 9999px; background: var(--card); overflow: hidden; margin: 2px 4px 0; }
+  .pc-track i { display: block; height: 100%; width: 0; background: var(--primary); border-radius: 9999px; transition: width .25s; }
+  .pc-track.done i { background: var(--ok); }
+  .pc-msg { min-height: 1.3em; margin-top: 3px; font-size: 12px; font-weight: 700; color: var(--ok); }
+  .pc-foot { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 0; }
+  .pc-foot .lbl { font-size: 12px; color: var(--muted); }
+  .pcount .pill { min-width: 36px; padding: 5px 10px; font-size: 12px; background: var(--card); }
+  .pcount .pill.on { background: var(--primary); color: #fff; }
+  .pcount .link { font-size: 12px; padding: 4px 6px; }
+
   /* mục lục */
   .toc { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; min-height: 0; max-height: calc(92dvh - 190px); } /* danh sách tự cuộn, nút Đóng luôn thấy */
   .toc button { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent; text-align: left; padding: 10px 8px; border-radius: 14px; font-size: 15px; font-weight: 600; }
@@ -2246,7 +2267,61 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
       }
       else if (b.t === 'quote') { var bq = document.createElement('blockquote'); mdBlocks(bq, b.blocks); parent.appendChild(bq); }
       else if (b.t === 'ul') mdList(parent, b);
+      else if (b.t === 'counter') parent.appendChild(buildCounter(b.label));
     });
+  }
+
+  // Bộ đếm +/- (dòng {{counter: Tên}} trong file .md). Số đếm chỉ nhớ trong một lần mở màn đọc
+  // (thoát ra vào lại là về 0); chỉ mục tiêu được nhớ lâu dài (mặc định 12)
+  var counterMem = {};
+  function loadCounter(key) {
+    var st = { n: counterMem[key] || 0, goal: 12 };
+    try {
+      var c = JSON.parse(store.get(key) || 'null');
+      if (c && c.goal !== undefined) st.goal = +c.goal || 0;
+    } catch (e) {}
+    return st;
+  }
+  function buildCounter(label) {
+    var key = 'pf_cnt_' + (label || 'chung'), st = loadCounter(key), GOALS = [5, 10, 12];
+    var box = h('div', 'pcount');
+    box.appendChild(h('div', 'pc-title', 'Bộ đếm' + (label ? ' · ' + label : '')));
+    var minus = h('button', 'pc-btn minus', '−'); minus.type = 'button'; minus.setAttribute('aria-label', 'Giảm 1');
+    var plus = h('button', 'pc-btn plus', '+'); plus.type = 'button'; plus.setAttribute('aria-label', 'Tăng 1');
+    var num = h('div', 'pc-num'); num.setAttribute('aria-live', 'polite');
+    var main = h('div', 'pc-main'); main.appendChild(minus); main.appendChild(num); main.appendChild(plus);
+    var fill = h('i'), track = h('div', 'pc-track'); track.appendChild(fill);
+    var msg = h('div', 'pc-msg');
+    var foot = h('div', 'pc-foot'); foot.appendChild(h('span', 'lbl', 'Mục tiêu:'));
+    var goalBtns = GOALS.map(function (g) {
+      var b = h('button', 'pill', String(g)); b.type = 'button';
+      b.addEventListener('click', function () { st.goal = st.goal === g ? 0 : g; save(); render(); });
+      foot.appendChild(b);
+      return b;
+    });
+    var reset = h('button', 'link', 'Đặt lại'); reset.type = 'button';
+    foot.appendChild(reset);
+    [main, track, msg, foot].forEach(function (x) { box.appendChild(x); });
+
+    function save() { counterMem[key] = st.n; store.set(key, JSON.stringify({ goal: st.goal })); }
+    function render() {
+      num.textContent = String(st.n);
+      if (st.goal) num.appendChild(h('small', '', '/' + st.goal));
+      var done = !!st.goal && st.n >= st.goal;
+      fill.style.width = (st.goal ? Math.min(100, st.n * 100 / st.goal) : 0) + '%';
+      track.classList.toggle('hidden', !st.goal);
+      track.classList.toggle('done', done);
+      goalBtns.forEach(function (b, i) { b.classList.toggle('on', st.goal === GOALS[i]); b.setAttribute('aria-pressed', st.goal === GOALS[i] ? 'true' : 'false'); });
+      msg.textContent = done ? 'Đủ ' + st.goal + ' lần 🎉' + (st.n > st.goal ? ' (đã đếm ' + st.n + ')' : '') : '';
+    }
+    plus.addEventListener('click', function () {
+      st.n++; save(); render();
+      if (st.goal && st.n === st.goal) { try { if (navigator.vibrate) navigator.vibrate([30, 60, 30]); } catch (e) {} } else tick();
+    });
+    minus.addEventListener('click', function () { st.n = Math.max(0, st.n - 1); save(); render(); tick(); });
+    reset.addEventListener('click', function () { st.n = 0; save(); render(); });
+    render();
+    return box;
   }
   // Dựng tài liệu: tiêu đề # thành banner, mỗi ## thành một thẻ, mỗi ### thành mục thu gọn được
   var readerToc = [];
@@ -2355,6 +2430,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   }
   function openReader(key) {
     readerKey = key; readerOpen = true;
+    counterMem = {}; // mỗi lần mở màn đọc, bộ đếm bắt đầu lại từ 0
     $('readerTitle').textContent = PRAYERS[key].title;
     $('reader').classList.remove('hidden');
     $('readerBody').scrollTop = 0; $('rprogFill').style.width = '0%';
