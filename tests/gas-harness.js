@@ -4,9 +4,13 @@ const path = require('path');
 const vm = require('vm');
 const crypto = require('crypto');
 
+const OPS = { n: 0, by: {} };
+function op(name) { OPS.n++; OPS.by[name] = (OPS.by[name] || 0) + 1; }
+
 class Range {
   constructor(sh, r, c, nr, nc) { this.sh = sh; this.r = r; this.c = c; this.nr = nr; this.nc = nc; }
   getValues() {
+    op('getValues');
     const out = [];
     for (let i = 0; i < this.nr; i++) {
       const row = [];
@@ -15,14 +19,15 @@ class Range {
     }
     return out;
   }
-  getValue() { return this.sh.get(this.r, this.c); }
+  getValue() { op('getValue'); return this.sh.get(this.r, this.c); }
   setValues(v) {
+    op('setValues');
     for (let i = 0; i < v.length; i++) for (let j = 0; j < v[i].length; j++) this.sh.set(this.r + i, this.c + j, v[i][j]);
     return this;
   }
-  setValue(v) { this.sh.set(this.r, this.c, v); return this; }
-  setNumberFormat() { return this; }
-  setNumberFormats() { return this; }
+  setValue(v) { op('setValue'); this.sh.set(this.r, this.c, v); return this; }
+  setNumberFormat() { op('setFormat'); return this; }
+  setNumberFormats() { op('setFormat'); return this; }
 }
 class Sheet {
   constructor() { this.rows = []; }
@@ -34,13 +39,14 @@ class Sheet {
     row[c - 1] = v;
   }
   getLastRow() {
+    op('getLastRow');
     for (let i = this.rows.length; i > 0; i--) if ((this.rows[i - 1] || []).some((x) => x !== '' && x !== undefined)) return i;
     return 0;
   }
   getMaxRows() { return this.getLastRow() + 1000; }
   getRange(r, c, nr, nc) { return new Range(this, r, c, nr || 1, nc || 1); }
   appendRow(vals) { const r = this.getLastRow() + 1; vals.forEach((v, j) => this.set(r, j + 1, v)); }
-  deleteRow(r) { this.rows.splice(r - 1, 1); }
+  deleteRow(r) { op('deleteRow'); this.rows.splice(r - 1, 1); }
 }
 
 // Tạo một "Google Apps Script" mới. Trả về { post(body), sheets, cache, now(set) }.
@@ -50,7 +56,7 @@ function createGas(token) {
   const cache = new Map();
   let clock = Date.now();
   const ss = {
-    getSheetByName: (n) => sheets[n] || null,
+    getSheetByName: (n) => { op('getSheetByName'); return sheets[n] || null; },
     insertSheet: (n) => (sheets[n] = new Sheet()),
   };
   const fmt = (d, tz, f) => {
@@ -64,9 +70,9 @@ function createGas(token) {
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     CacheService: {
       getScriptCache: () => ({
-        get: (k) => { const e = cache.get(k); return e && e.exp > clock ? e.v : null; },
-        put: (k, v, ttl) => { cache.set(k, { v: String(v), exp: clock + ttl * 1000 }); },
-        remove: (k) => { cache.delete(k); },
+        get: (k) => { op('cacheGet'); const e = cache.get(k); return e && e.exp > clock ? e.v : null; },
+        put: (k, v, ttl) => { op('cachePut'); cache.set(k, { v: String(v), exp: clock + ttl * 1000 }); },
+        remove: (k) => { op('cacheRemove'); cache.delete(k); },
       }),
     },
     ContentService: {
@@ -87,7 +93,8 @@ function createGas(token) {
   vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'apps-script', 'Code.gs'), 'utf8'), sandbox);
   return {
-    sheets, cache, sandbox,
+    sheets, cache, sandbox, ops: OPS,
+    resetOps() { OPS.n = 0; OPS.by = {}; },
     advance(ms) { clock += ms; },
     post(body) {
       const out = sandbox.doPost({ postData: { contents: JSON.stringify(body) } });

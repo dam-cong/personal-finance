@@ -86,6 +86,10 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   .brow { display: grid; grid-template-columns: 1fr 1.7fr; gap: 8px; align-items: center; }
   .brow .btn { padding: 13px 16px; }
   .gcard p { margin: 0 0 4px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+  .pw { position: relative; display: flex; }
+  .pw input { width: 100%; padding-right: 50px; }
+  .pw .eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; background: none; color: var(--muted); border-radius: 50%; display: grid; place-items: center; cursor: pointer; }
+  .pw .eye[aria-pressed="true"] { color: var(--primary, #2563eb); }
   .field { text-align: left; display: flex; flex-direction: column; gap: 6px; }
   .field label { font-size: 12px; font-weight: 600; color: var(--muted); padding-left: 14px; }
   input, select, textarea { width: 100%; border: 0; border-radius: 9999px; background: var(--soft); color: var(--text);
@@ -109,6 +113,24 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
           background: var(--soft); border-radius: 9999px; }
   .mrow .role { font-size: 11px; font-weight: 700; color: var(--muted); margin-left: 6px; }
   .mrow .link { padding: 6px 10px; font-size: 13px; }
+  .hback { flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--soft); color: var(--text); display: grid; place-items: center; }
+  .hback:active { transform: scale(.92); }
+  .hactions { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 6px; }
+  .hactions .link { padding: 6px 8px; font-size: 13px; font-weight: 700; color: var(--primary); }
+  .hactions .link.muted { color: var(--muted); font-weight: 600; }
+  .hseg button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .hseg .cnt { font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 9999px; background: rgba(127,127,127,.2); }
+  .hseg button.active .cnt { background: rgba(255,255,255,.28); }
+  .mrow2 { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--soft); border-radius: 18px; min-height: 52px; }
+  .mrow2 .mav { flex: none; width: 36px; height: 36px; border-radius: 50%; color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px; }
+  .mrow2 .mname { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rb { flex: none; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 9999px; background: var(--primary); color: #fff; }
+  .rb.me { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--line); }
+  .mact { flex: none; display: flex; align-items: center; gap: 2px; }
+  .mact .link { padding: 8px 10px; font-size: 13px; font-weight: 700; }
+  .mact .ask { background: var(--danger); color: #fff; border-radius: 9999px; padding: 8px 14px; }
+  .mhint { font-size: 13px; color: var(--muted); text-align: center; padding: 10px 8px 2px; line-height: 1.5; }
+  .cfgsec { display: flex; flex-direction: column; gap: 10px; }
   .forgot { font-size: 12px; color: var(--muted); }
   .forgot a { color: var(--primary); font-weight: 700; text-decoration: none; }
   .nudge { font-size: 12px; font-weight: 600; color: #92400e; background: #fef3c7; border-radius: 14px; padding: 8px 12px; text-align: left; }
@@ -150,7 +172,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   .layout { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .panel { display: none; min-width: 0; min-height: 0; flex-direction: column; background: var(--card);
            border-radius: 28px 28px 0 0; box-shadow: var(--shadow); overflow: hidden; }
-  #main[data-tab="chat"] #chatPanel, #main[data-tab="dash"] #dashPanel, #main[data-tab="habit"] #habitPanel { display: flex; }
+  #main[data-tab="chat"] #chatPanel, #main[data-tab="dash"] #dashPanel, #main[data-tab="habit"] #habitPanel, #main[data-tab="pray"] #prayPanel { display: flex; }
 
   /* thanh gọn (chỉ mobile): header gradient, tab chuyển nằm ở thanh dưới (.bnav) */
   .mbar { display: none; flex: none; flex-direction: column; color: #fff; position: relative; overflow: hidden;
@@ -274,8 +296,8 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   .send:active { transform: scale(.92); }
 
   /* ---------- dashboard ---------- */
-  #dash, #habit { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; overscroll-behavior: contain; }
-  #dash > *, #habit > * { flex: none; }
+  #dash, #habit, #pray { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; overscroll-behavior: contain; }
+  #dash > *, #habit > *, #pray > * { flex: none; }
   .seg { display: flex; background: var(--soft); border-radius: 9999px; padding: 4px; gap: 2px; }
   .seg button { flex: 1; border: 0; background: transparent; border-radius: 9999px; padding: 9px 4px; font-size: 14px; font-weight: 700; color: var(--muted); transition: background .15s, color .15s; }
   .seg button.active { background: var(--card); color: var(--primary); box-shadow: 0 2px 8px -2px rgba(15,23,42,.25); }
@@ -330,6 +352,18 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
 
   /* ---------- check-list hằng ngày ---------- */
   .rsw { display: none; }
+  /* ---------- cầu nguyện ---------- */
+  #pray { gap: 14px; }
+  .phead h2 { margin: 0; font-size: 22px; }
+  .phead p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  .pcard { width: 100%; border: 0; text-align: left; color: #fff; border-radius: 24px; padding: 18px; display: flex; align-items: center; gap: 14px;
+           background: linear-gradient(135deg, var(--primary), var(--primary-dark)); box-shadow: 0 14px 28px -16px var(--primary); transition: transform .12s; }
+  .pcard:active { transform: scale(.98); }
+  .pcard .pic { flex: none; width: 52px; height: 52px; border-radius: 18px; background: rgba(255,255,255,.18); display: grid; place-items: center; }
+  .pcard .ptx { flex: 1; min-width: 0; }
+  .pcard b { display: block; font-size: 17px; }
+  .pcard small { display: block; margin-top: 3px; font-size: 13px; opacity: .88; line-height: 1.35; }
+  .pcard .chev { flex: none; opacity: .8; }
   .hhero { position: relative; overflow: hidden; border-radius: 20px; color: #fff; padding: 10px 14px; display: flex; align-items: center; gap: 12px;
            background: linear-gradient(135deg, var(--primary), var(--primary-dark)); }
   .ring { --p: 0; position: relative; width: 62px; height: 62px; border-radius: 50%; flex: none;
@@ -551,7 +585,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     .composer { padding-bottom: 10px; }
     .send { width: 52px; height: 52px; }
     .seg button { padding: 11px 4px; }
-    #dash, #habit { padding-bottom: 20px; }
+    #dash, #habit, #pray { padding-bottom: 20px; }
     #toast { bottom: calc(150px + var(--safe-b)); }
     .kb #toast { bottom: 84px; }
 
@@ -561,6 +595,8 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     .bnav button { flex: 1; min-height: 56px; border: 0; background: transparent; border-radius: 18px; padding: 4px; display: flex; flex-direction: column;
                    align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 700; color: var(--muted); }
     .bnav .ic { position: relative; width: 56px; height: 30px; border-radius: 9999px; display: grid; place-items: center; transition: background .2s, transform .15s; }
+    .bnav button { white-space: nowrap; padding-left: 2px; padding-right: 2px; }
+    @media (max-width: 380px) { .bnav { gap: 2px; padding-left: 4px; padding-right: 4px; } .bnav button { font-size: 10px; } }
     .bnav button.active { color: var(--primary); }
     .bnav button.active .ic { background: color-mix(in srgb, var(--primary) 14%, transparent); }
     .bnav button:active .ic { transform: scale(.92); }
@@ -579,8 +615,9 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     .layout { grid-template-columns: 440px minmax(0, 1fr); gap: 20px; }
     .panel { display: flex !important; border-radius: 28px; }
     /* cột phải chuyển qua lại giữa Thống kê và Hằng ngày */
-    #main[data-right="habit"] #dashPanel { display: none !important; }
+    #main[data-right="habit"] #dashPanel, #main[data-right="pray"] #dashPanel { display: none !important; }
     #main:not([data-right="habit"]) #habitPanel { display: none !important; }
+    #main:not([data-right="pray"]) #prayPanel { display: none !important; }
     .rsw { display: flex !important; }
     #toast { bottom: 28px; }
   }
@@ -604,7 +641,8 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     <div class="field"><label for="inLogin">Tên đăng nhập</label>
       <input id="inLogin" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" required></div>
     <div class="field"><label for="inPass">Mật khẩu</label>
-      <input id="inPass" type="password" autocomplete="current-password" maxlength="80" required></div>
+      <div class="pw"><input id="inPass" type="password" autocomplete="current-password" maxlength="80" required>
+        <button class="eye" id="eyeBtn" type="button" aria-label="Hiện mật khẩu" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
     <div class="err" id="loginErr" role="alert"></div>
     <button class="btn" id="loginBtn" type="submit">Đăng nhập</button>
     <button class="link" id="btnReg" type="button">Chưa có tài khoản? <b>Đăng ký</b></button>
@@ -646,6 +684,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   </div>
   <form class="gcard compact hidden" id="pwForm">
     <div class="chead">
+      <button class="hback" id="pwCancel" type="button" aria-label="Quay lại"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
       <img src="icons/icon-192.png" alt="">
       <div><h2>Đổi mật khẩu</h2><p>Các thiết bị khác sẽ bị đăng xuất.</p></div>
     </div>
@@ -656,46 +695,45 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     <div class="field"><label for="inPwNew2">Nhập lại mật khẩu mới</label>
       <input id="inPwNew2" type="password" autocomplete="new-password" maxlength="100"></div>
     <div class="err" id="pwErr" role="alert"></div>
-    <div class="brow">
-      <button class="link danger" id="pwCancel" type="button">Huỷ</button>
-      <button class="btn" id="pwBtn" type="submit">Đổi mật khẩu</button>
-    </div>
+    <button class="btn" id="pwBtn" type="submit">Đổi mật khẩu</button>
   </form>
   <div class="gcard compact hidden" id="houseForm">
     <div class="chead">
+      <button class="hback" id="houseBack" type="button" aria-label="Quay lại"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
       <img src="icons/icon-192.png" alt="">
-      <div><h2 id="houseName">Nhà của bạn</h2><p>Người có mã nhà đăng ký được vào nhà này.</p></div>
+      <div><h2 id="houseName">Nhà của bạn</h2><p id="houseSub">Mã nhà và thành viên.</p></div>
     </div>
     <div class="field"><label>Mã nhà</label>
-      <div class="codebox"><div class="code" id="houseCode">…</div><button class="btn" id="houseCopy" type="button">Sao chép</button></div></div>
-    <div class="field"><label>Thành viên</label><div class="members" id="houseMembers"></div></div>
-    <div class="err" id="houseErr" role="alert"></div>
-    <button class="link danger hidden" id="houseRegen" type="button">Đổi mã nhà (mã cũ sẽ không dùng được nữa)</button>
-    <button class="link back withic" id="houseBack" type="button">Quay lại</button>
-  </div>
-  <form class="gcard compact hidden" id="cfgForm">
-    <div class="chead">
-      <img src="icons/icon-192.png" alt="">
-      <div><h2>Cấu hình nhà</h2><p>Lưu vào tab <b>config</b>, áp dụng cho cả nhà.</p></div>
+      <div class="codebox"><div class="code" id="houseCode">…</div><button class="btn" id="houseCopy" type="button">Sao chép</button></div>
+      <div class="hactions">
+        <button class="link" id="houseInvite" type="button">Mời người thân</button>
+        <button class="link muted hidden" id="houseRegen" type="button">Đổi mã</button>
+      </div></div>
+    <div class="themeseg hseg hidden" id="houseSeg">
+      <button type="button" data-p="members" class="active">Thành viên <span class="cnt" id="memCount"></span></button><button type="button" data-p="config">Cấu hình</button>
     </div>
-    <div class="field"><label for="inApp">Tên ứng dụng</label>
-      <input id="inApp" maxlength="60" placeholder="FamFin"></div>
-    <div class="field"><label for="inHouse">Tên nhà</label>
-      <input id="inHouse" maxlength="60" placeholder="Nhà của tôi"></div>
-    <div class="field"><label for="inSlogan">Khẩu hiệu</label>
-      <input id="inSlogan" maxlength="120" placeholder="Để trống = ẩn"></div>
-    <div class="frow">
-      <div class="field"><label for="inColorTxt">Màu chủ đạo</label>
-        <div class="colorrow"><input id="inColor" type="color" aria-label="Chọn màu"><input id="inColorTxt" maxlength="7" placeholder="#2563EB" autocapitalize="off"></div></div>
-      <div class="field"><label for="inBudget">Hạn mức/tháng (đ)</label>
-        <input id="inBudget" inputmode="numeric" maxlength="15" placeholder="Trống = tắt"></div>
+    <div id="panMembers">
+      <div class="members" id="houseMembers"></div>
+      <div class="mhint hidden" id="memHint"></div>
     </div>
-    <div class="err" id="cfgErr" role="alert"></div>
-    <div class="brow">
-      <button class="link danger" id="cfgCancel" type="button">Huỷ</button>
+    <form class="cfgsec hidden" id="cfgForm">
+      <div class="field"><label for="inApp">Tên ứng dụng</label>
+        <input id="inApp" maxlength="60" placeholder="FamFin"></div>
+      <div class="field"><label for="inHouse">Tên nhà</label>
+        <input id="inHouse" maxlength="60" placeholder="Nhà của tôi"></div>
+      <div class="field"><label for="inSlogan">Khẩu hiệu</label>
+        <input id="inSlogan" maxlength="120" placeholder="Để trống = ẩn"></div>
+      <div class="frow">
+        <div class="field"><label for="inColorTxt">Màu chủ đạo</label>
+          <div class="colorrow"><input id="inColor" type="color" aria-label="Chọn màu"><input id="inColorTxt" maxlength="7" placeholder="#2563EB" autocapitalize="off"></div></div>
+        <div class="field"><label for="inBudget">Hạn mức/tháng (đ)</label>
+          <input id="inBudget" inputmode="numeric" maxlength="15" placeholder="Trống = tắt"></div>
+      </div>
+      <div class="err" id="cfgErr" role="alert"></div>
       <button class="btn" id="cfgBtn" type="submit">Lưu cấu hình</button>
-    </div>
-  </form>
+    </form>
+    <div class="err" id="houseErr" role="alert"></div>
+  </div>
   <div class="gcard hidden" id="acctForm">
     <img src="icons/icon-192.png" alt="">
     <h2>Tài khoản</h2>
@@ -722,14 +760,8 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
       <button class="btn withic hidden" id="btnNotifOn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Bật thông báo</button>
       <div class="syncinfo" id="notifInfo"></div>
     </div>
-    <div class="prayer">
-      <div class="field"><label>Cầu nguyện</label></div>
-      <button class="btn withic" id="btnPrayNight" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Cầu nguyện kinh tối</button>
-      <button class="btn withic" id="btnPrayConfess" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>Xét mình xưng tội</button>
-    </div>
-    <button class="btn withic" id="acctHouse" type="button">Nhà của bạn</button>
-    <button class="btn withic" id="acctPw" type="button">Đổi mật khẩu</button>
-    <button class="btn withic" id="acctConfig" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Cấu hình nhà</button>
+    <button class="btn withic" id="acctHouse" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>Nhà của bạn</button>
+    <button class="btn withic" id="acctPw" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Đổi mật khẩu</button>
     <button class="btn danger withic" id="acctLogout" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>Đăng xuất</button>
     <button class="link back withic" id="acctCancel" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Quay lại</button>
   </div>
@@ -836,15 +868,24 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
         <section class="panel" id="habitPanel" aria-label="Việc hằng ngày">
           <div id="habit"></div>
         </section>
+
+        <section class="panel" id="prayPanel" aria-label="Cầu nguyện">
+          <div id="pray">
+            <div class="phead"><h2>Cầu nguyện</h2><p>Chọn bài bạn muốn đọc.</p></div>
+            <button class="pcard" id="prayNight" type="button"><span class="pic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span class="ptx"><b>Cầu nguyện buổi tối</b><small>Kinh tối, có bộ đếm Kinh Kính Mừng</small></span><span class="chev"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+            <button class="pcard" id="prayConfess" type="button"><span class="pic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></span><span class="ptx"><b>Xét mình xưng tội</b><small>Hướng dẫn xét mình trước khi xưng tội</small></span><span class="chev"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+          </div>
+        </section>
       </div>
     </div>
   </main>
 
   <!-- Thanh tab dưới (chỉ mobile) -->
   <nav class="bnav" id="bnav" aria-label="Điều hướng chính">
-    <button type="button" data-tab="chat" class="active"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span>Chat</button>
-    <button type="button" data-tab="dash"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span>Thống kê</button>
+    <button type="button" data-tab="chat"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span>Chat</button>
     <button type="button" data-tab="habit"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>Hằng ngày</button>
+    <button type="button" data-tab="dash" class="active"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span>Thống kê</button>
+    <button type="button" data-tab="pray"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c1.7 2 2.5 3.4 2.5 4.6a2.5 2.5 0 0 1-5 0c0-1.2.8-2.6 2.5-4.6z"/><rect x="8" y="11" width="8" height="10" rx="1.6"/><path d="M5.5 21h13"/></svg></span>Cầu nguyện</button>
     <button type="button" id="navMe"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Tài khoản</button>
   </nav>
 
@@ -970,7 +1011,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   function short(v) { return v >= 1e6 ? (Math.round(v / 1e5) / 10).toString().replace('.', ',') + 'tr' : v >= 1e3 ? Math.round(v / 1e3) + 'k' : String(v); }
   function initial(s) { return (String(s).trim().charAt(0) || '?').toUpperCase(); }
 
-  var state = { session: '', user: '', role: '', config: {}, items: [], tab: 'chat', period: 'month', offset: 0, sel: -1,
+  var state = { session: '', user: '', role: '', config: {}, items: [], tab: 'dash', period: 'month', offset: 0, sel: -1,
     filter: { q: '', user: '', cat: '' }, selCat: '', loading: false, lastSync: 0 };
 
   /* ---------- Nhóm chi tiêu (suy từ nội dung, không cần thêm cột) ---------- */
@@ -1079,8 +1120,10 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
       flushQueue();
     });
   }
-  function refresh() {
+  var FRESH_MS = 30000, STALE_MS = 60000; // dữ liệu còn mới thì chuyển tab không gọi lại server
+  function refresh(force) {
     if (demoOn) return Promise.resolve();
+    if (!force && state.lastSync && Date.now() - state.lastSync < FRESH_MS) return Promise.resolve();
     return load().then(function () { renderAll(false); if (state.tab === 'habit') loadHabits(); }).catch(function (err) { if (err.message !== 'unauthorized') setOnline(false); /* giữ dữ liệu đang hiển thị */ });
   }
   // Huỷ đăng ký thông báo của thiết bị (cần phiên còn hiệu lực nên phải làm TRƯỚC khi xoá cookie)
@@ -1135,10 +1178,10 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   }
 
   /* ---------- Màn hình ---------- */
-  function show(screen) { // login | reg | regdone | acct | cfg | pw | house | app
+  function show(screen) { // login | reg | regdone | acct | pw | house | app
     var gate = screen !== 'app';
     $('gate').classList.toggle('hidden', !gate);
-    $('gate').classList.toggle('cfgmode', ['cfg', 'pw', 'house', 'reg'].indexOf(screen) >= 0);
+    $('gate').classList.toggle('cfgmode', ['pw', 'house', 'reg'].indexOf(screen) >= 0);
     $('regForm').classList.toggle('hidden', screen !== 'reg');
     $('regDone').classList.toggle('hidden', screen !== 'regdone');
     $('pwForm').classList.toggle('hidden', screen !== 'pw');
@@ -1146,7 +1189,6 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     $('shell').classList.toggle('hidden', gate);
     $('loginForm').classList.toggle('hidden', screen !== 'login');
     $('acctForm').classList.toggle('hidden', screen !== 'acct');
-    $('cfgForm').classList.toggle('hidden', screen !== 'cfg');
     if (screen === 'app') {
       $('hHello').textContent = 'Chào ' + state.user + ' 👋';
       $('btnUser').textContent = $('btnUserM').textContent = initial(state.user);
@@ -1157,7 +1199,8 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     }
   }
   var HEX = /^#[0-9a-fA-F]{6}$/;
-  function openConfig() {
+  // Điền phần cấu hình trong màn Nhà của bạn (chỉ chủ nhà thấy phần này)
+  function fillConfig() {
     var c = state.config;
     $('inApp').value = c.app_name || ''; $('inHouse').value = c.household_name || '';
     $('inSlogan').value = c.slogan || '';
@@ -1166,15 +1209,16 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     $('inColorTxt').value = HEX.test(col) ? col : '';
     $('inColor').value = HEX.test(col) ? col : '#2563eb';
     $('cfgErr').textContent = '';
-    show('cfg');
   }
   function openLogin(msg) {
     $('inPass').value = ''; $('loginErr').textContent = msg || '';
+    $('inPass').type = 'password'; $('eyeBtn').setAttribute('aria-pressed', 'false');
+    if (!$('inLogin').value) $('inLogin').value = store.get('pf_lastuser'); // nhớ tên đăng nhập gần nhất cho đỡ gõ
     show('login');
+    setTimeout(function () { ($('inLogin').value ? $('inPass') : $('inLogin')).focus(); }, 50);
   }
-  // Cấu hình nhà chỉ dành cho chủ nhà; Nhà của bạn/Đổi mật khẩu cần tài khoản thật (không có ở chế độ trải nghiệm)
+  // Nhà của bạn/Đổi mật khẩu cần tài khoản thật (không có ở chế độ trải nghiệm)
   function updateAcctButtons() {
-    $('acctConfig').classList.toggle('hidden', demoOn || state.role !== 'owner');
     $('acctHouse').classList.toggle('hidden', demoOn);
     $('acctPw').classList.toggle('hidden', demoOn);
     $('pwNudge').classList.toggle('hidden', demoOn || !store.get('pf_nudge'));
@@ -1188,7 +1232,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   function switchTab(t) {
     state.tab = t;
     $('main').dataset.tab = t;
-    if (t === 'dash' || t === 'habit') $('main').dataset.right = t; // desktop: cột phải
+    if (t === 'dash' || t === 'habit' || t === 'pray') $('main').dataset.right = t; // desktop: cột phải
     document.querySelectorAll('.bnav button[data-tab]').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === t); });
     if (t === 'chat') scrollChat();
   }
@@ -1696,7 +1740,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     next().then(function () { saveCache(); }, function (e) { if (e.message === 'network') setOnline(false); })
       .then(function () { flushing = false; setOnline(); renderAll(false); });
   }
-  window.addEventListener('online', function () { if (state.session) refresh(); });
+  window.addEventListener('online', function () { if (state.session) refresh(true); });
   // Bàn phím mở thì ẩn thanh tab dưới để nhường chỗ cho ô nhập
   function isTyping(el) { return !!(el && el.matches && el.matches('input, textarea')); }
   // Chỉ coi là "bàn phím mở" khi đang gõ VÀ vùng nhìn thấy bị thu lại đáng kể (không có bàn phím ảo thì giữ thanh tab).
@@ -1780,7 +1824,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
       pulling = false;
       if (dy > 90) {
         ptrBusy = true; ptrEl.classList.add('pull', 'spin'); ptrEl.style.transform = 'translateY(20px)';
-        refresh().then(tick).then(function () { ptrBusy = false; ptrReset(); });
+        refresh(true).then(tick).then(function () { ptrBusy = false; ptrReset(); });
       } else ptrReset();
       dy = 0;
     });
@@ -1809,7 +1853,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     b.addEventListener('click', function () { tick(); gotoTab(b.dataset.tab); });
   });
   $('navMe').addEventListener('click', function () { tick(); openAcct(); });
-  // Vuốt ngang để chuyển Chat <-> Thống kê (mobile); bỏ qua vùng tự cuộn ngang.
+  // Vuốt ngang để chuyển tab (mobile); bỏ qua vùng tự cuộn ngang.
   var sx = 0, sy = 0, skip = false;
   $('main').addEventListener('touchstart', function (e) {
     var t = e.touches[0]; sx = t.clientX; sy = t.clientY;
@@ -1819,7 +1863,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     if (skip || window.innerWidth >= 1024) return;
     var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
     if (Math.abs(dx) < 70 || Math.abs(dy) > 50) return;
-    var order = ['chat', 'dash', 'habit'], at = order.indexOf(state.tab);
+    var order = ['chat', 'habit', 'dash', 'pray'], at = order.indexOf(state.tab); // đúng thứ tự thanh dưới
     var want = order[Math.max(0, Math.min(order.length - 1, at + (dx < 0 ? 1 : -1)))];
     if (want !== state.tab) gotoTab(want);
   }, { passive: true });
@@ -1838,8 +1882,6 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   $('inMsg').addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
   });
-  $('btnSettings').addEventListener('click', openConfig);
-  $('cfgCancel').addEventListener('click', function () { show('app'); });
   $('inColor').addEventListener('input', function () { $('inColorTxt').value = this.value; });
   $('inColorTxt').addEventListener('input', function () { if (HEX.test(this.value)) $('inColor').value = this.value; });
   $('cfgForm').addEventListener('submit', function (e) {
@@ -1855,7 +1897,8 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     $('cfgErr').textContent = ''; $('cfgBtn').disabled = true; $('cfgBtn').textContent = 'Đang lưu…';
     call({ action: 'setconfig', values: values }).then(function (d) {
       state.config = d.config || state.config;
-      applyConfig(); saveCache(); show('app');
+      applyConfig(); saveCache(); $('houseName').textContent = (state.config.household_name || '').trim() || 'Nhà của bạn';
+      notice('✅ Đã lưu cấu hình nhà.');
     }).catch(function (err) {
       var m = err.message;
       if (m === 'unknown_action') m = 'Apps Script chưa được cập nhật. Hãy dán Code.gs mới và deploy phiên bản mới.';
@@ -1865,18 +1908,22 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     }).then(function () { $('cfgBtn').disabled = false; $('cfgBtn').textContent = 'Lưu cấu hình'; });
   });
   $('btnUser').addEventListener('click', openAcct);
-  $('acctConfig').addEventListener('click', openConfig);
   $('acctCancel').addEventListener('click', function () { show('app'); });
   $('acctLogout').addEventListener('click', function () { logout(''); });
 
   // Phiên thật nằm trong cookie HttpOnly; ở máy chỉ giữ cờ "đã đăng nhập" và tên để hiển thị
   function startSession(d, role) {
     state.session = '1'; state.user = d.username; state.role = role || '';
-    store.set('pf_session', '1'); store.set('pf_user', d.username);
+    store.set('pf_session', '1'); store.set('pf_user', d.username); store.set('pf_lastuser', d.username);
     if (d.weak) store.set('pf_nudge', '1');
   }
   function errText(err) { return err.detail || friendly(err.message); }
 
+  $('eyeBtn').addEventListener('click', function () {
+    var show = $('inPass').type === 'password';
+    $('inPass').type = show ? 'text' : 'password';
+    this.setAttribute('aria-pressed', show ? 'true' : 'false'); this.setAttribute('aria-label', show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+  });
   $('loginForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var u = $('inLogin').value.trim(), p = $('inPass').value;
@@ -1947,42 +1994,94 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
       .then(function () { $('pwBtn').disabled = false; $('pwBtn').textContent = 'Đổi mật khẩu'; });
   });
 
-  var houseState = null;
+  var houseState = null, houseTab = 'members', houseFrom = 'acct', askTimer = 0;
+  function setHouseTab(t) {
+    houseTab = t;
+    var owner = !!houseState && houseState.role === 'owner' || state.role === 'owner';
+    document.querySelectorAll('#houseSeg button').forEach(function (b) { b.classList.toggle('active', b.dataset.p === t); });
+    $('panMembers').classList.toggle('hidden', t !== 'members');
+    $('cfgForm').classList.toggle('hidden', !(owner && t === 'config'));
+  }
+  document.querySelectorAll('#houseSeg button').forEach(function (b) { b.addEventListener('click', function () { setHouseTab(b.dataset.p); }); });
+  function inviteText() {
+    var d = houseState, app = (state.config.app_name || '').trim() || 'FamFin';
+    return 'Mời bạn vào nhà "' + (d.house.name || 'của tôi') + '" trên ' + app + '. Mở ' + location.origin + ' → Đăng ký → Tham gia nhà, nhập mã nhà: ' + d.house.code;
+  }
+  function memberRow(m, mine) {
+    var isMe = m.username === state.user;
+    var row = h('div', 'mrow2');
+    var av = h('span', 'mav', initial(m.username)); av.style.background = avatarBg(m.username); row.appendChild(av);
+    row.appendChild(h('span', 'mname', m.username));
+    if (m.role === 'owner') row.appendChild(h('span', 'rb', 'Chủ nhà'));
+    else if (isMe) row.appendChild(h('span', 'rb me', 'Bạn'));
+    if (mine && m.role !== 'owner') {
+      var act = h('span', 'mact'); row.appendChild(act);
+      var del = h('button', 'link danger', 'Xoá'); del.type = 'button'; del.setAttribute('aria-label', 'Xoá ' + m.username + ' khỏi nhà');
+      var reset = function () { act.textContent = ''; act.appendChild(del); };
+      del.addEventListener('click', function () { // bước 1: hỏi lại ngay tại hàng, tự quay về sau 4 giây
+        act.textContent = '';
+        var ask = h('button', 'link ask', 'Xoá?'); ask.type = 'button';
+        var no = h('button', 'link', 'Huỷ'); no.type = 'button';
+        no.addEventListener('click', function () { clearTimeout(askTimer); reset(); });
+        ask.addEventListener('click', function () { // bước 2: xoá thật
+          clearTimeout(askTimer); ask.disabled = true; no.disabled = true; ask.textContent = 'Đang xoá…';
+          call({ action: 'remove_member', username: m.username }).then(function () {
+            houseState.members = houseState.members.filter(function (y) { return y.username !== m.username; });
+            renderHouse(); notice('Đã xoá ' + m.username + ' khỏi nhà. Các khoản chi họ đã nhập vẫn được giữ.');
+          }).catch(function (err) { $('houseErr').textContent = errText(err); reset(); });
+        });
+        act.appendChild(ask); act.appendChild(no);
+        clearTimeout(askTimer); askTimer = setTimeout(reset, 4000);
+      });
+      act.appendChild(del);
+    }
+    return row;
+  }
   function renderHouse() {
     var d = houseState, mine = d.role === 'owner';
     $('houseName').textContent = d.house.name || 'Nhà của bạn';
+    $('houseSub').textContent = mine ? 'Bạn là chủ nhà' : 'Bạn là thành viên';
     $('houseCode').textContent = d.house.code;
     $('houseRegen').classList.toggle('hidden', !mine);
+    $('houseSeg').classList.toggle('hidden', !mine);
+    $('memCount').textContent = String(d.members.length);
     var box = $('houseMembers'); box.textContent = '';
-    d.members.forEach(function (m) {
-      var row = h('div', 'mrow');
-      var nm = h('span', '', m.username); nm.appendChild(h('span', 'role', m.role === 'owner' ? 'Chủ nhà' : (m.username === state.user ? 'Bạn' : '')));
-      row.appendChild(nm);
-      if (mine && m.role !== 'owner') {
-        var x = h('button', 'link danger', 'Xoá'); x.type = 'button';
-        x.addEventListener('click', function () {
-          if (!window.confirm('Xoá "' + m.username + '" khỏi nhà? Họ sẽ không đăng nhập được nữa; các khoản chi đã nhập vẫn được giữ.')) return;
-          x.disabled = true;
-          call({ action: 'remove_member', username: m.username }).then(function () {
-            houseState.members = houseState.members.filter(function (y) { return y.username !== m.username; }); renderHouse();
-          }).catch(function (err) { x.disabled = false; $('houseErr').textContent = errText(err); });
-        });
-        row.appendChild(x);
-      }
-      box.appendChild(row);
-    });
+    d.members.slice().sort(function (a, b) {
+      var ra = a.role === 'owner' ? 0 : (a.username === state.user ? 1 : 2), rb = b.role === 'owner' ? 0 : (b.username === state.user ? 1 : 2);
+      return ra - rb || a.username.localeCompare(b.username);
+    }).forEach(function (m) { box.appendChild(memberRow(m, mine)); });
+    var hint = $('memHint');
+    hint.classList.toggle('hidden', d.members.length > 1);
+    hint.textContent = mine ? 'Chưa có thành viên nào khác. Bấm "Mời người thân" để gửi mã nhà cho họ.' : '';
+    setHouseTab(mine ? houseTab : 'members');
   }
-  $('acctHouse').addEventListener('click', function () {
-    $('houseErr').textContent = ''; $('houseCode').textContent = '…'; $('houseMembers').textContent = '';
+  function openHouse() {
+    if (demoOn) return;
+    houseState = null; houseTab = 'members';
+    $('houseErr').textContent = ''; $('houseCode').textContent = '…'; $('houseName').textContent = (state.config.household_name || '').trim() || 'Nhà của bạn';
+    $('houseSub').textContent = 'Đang tải…'; $('houseRegen').classList.add('hidden');
+    $('houseSeg').classList.toggle('hidden', state.role !== 'owner');
+    $('memCount').textContent = '';
+    var box = $('houseMembers'); box.textContent = ''; box.appendChild(h('div', 'mhint', 'Đang tải danh sách…'));
+    $('memHint').classList.add('hidden');
+    fillConfig(); setHouseTab('members');
     show('house');
     call({ action: 'house_info' }).then(function (d) { houseState = d; renderHouse(); })
-      .catch(function (err) { if (err.message !== 'unauthorized') $('houseErr').textContent = errText(err); });
-  });
-  $('houseBack').addEventListener('click', function () { show('acct'); });
+      .catch(function (err) { if (err.message !== 'unauthorized') { box.textContent = ''; $('houseErr').textContent = errText(err); } });
+  }
+  $('acctHouse').addEventListener('click', function () { houseFrom = 'acct'; openHouse(); });
+  $('btnSettings').addEventListener('click', function () { houseFrom = 'app'; openHouse(); });
+  $('houseBack').addEventListener('click', function () { clearTimeout(askTimer); show(houseFrom); });
   $('houseCopy').addEventListener('click', function () { if (houseState) copyText(houseState.house.code, this); });
+  $('houseInvite').addEventListener('click', function () {
+    if (!houseState) return;
+    var text = inviteText();
+    if (navigator.share) navigator.share({ text: text }).catch(function () {}); // người dùng bấm huỷ bảng chia sẻ thì bỏ qua
+    else copyText(text, this);
+  });
   $('houseRegen').addEventListener('click', function () {
     if (!window.confirm('Đổi mã nhà? Mã cũ sẽ không dùng để đăng ký được nữa (người đã vào nhà không bị ảnh hưởng).')) return;
-    call({ action: 'regenerate_code' }).then(function (d) { houseState.house.code = d.code; renderHouse(); })
+    call({ action: 'regenerate_code' }).then(function (d) { houseState.house.code = d.code; renderHouse(); notice('Đã đổi mã nhà.'); })
       .catch(function (err) { $('houseErr').textContent = errText(err); });
   });
 
@@ -2040,7 +2139,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   function loadHabits() {
     if (!state.session) return Promise.resolve();
     return call({ action: 'habit_list', since: PH.addDays(todayStr(), -120) }).then(function (d) {
-      hs.items = d.habits || []; hs.logs = d.logs || []; hs.loaded = true; hs.error = '';
+      hs.items = d.habits || []; hs.logs = d.logs || []; hs.loaded = true; hs.error = ''; hs.lastLoad = Date.now();
       applyHq(); rebuildDone(); saveHabitCache(); flushHq();
     }).catch(function (e) {
       if (e.message === 'unauthorized') return;
@@ -2066,12 +2165,19 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   function gotoTab(t) {
     switchTab(t);
     if (t === 'dash') refresh();
-    if (t === 'habit') { renderHabits(); loadHabits(); }
+    if (t === 'habit') { renderHabits(); if (!hs.loaded || !hs.lastLoad || Date.now() - hs.lastLoad > FRESH_MS) loadHabits(); }
   }
-  // Bộ chuyển Thống kê | Hằng ngày (chỉ hiện trên desktop, cột phải)
+  // Quay lại app sau một lúc (mở lại tab/điện thoại): làm mới dữ liệu nếu đã cũ
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible' || !state.session || demoOn) return;
+    if (!state.lastSync || Date.now() - state.lastSync < STALE_MS) return;
+    refresh(true);
+    if (state.tab === 'habit') loadHabits();
+  });
+  // Bộ chuyển Thống kê | Hằng ngày | Cầu nguyện (chỉ hiện trên desktop, cột phải)
   function rswEl(active) {
     var seg = h('div', 'seg rsw');
-    [['dash', 'Thống kê'], ['habit', 'Hằng ngày']].forEach(function (x) {
+    [['dash', 'Thống kê'], ['habit', 'Hằng ngày'], ['pray', 'Cầu nguyện']].forEach(function (x) {
       var b = h('button', x[0] === active ? 'active' : '', x[1]); b.type = 'button';
       b.addEventListener('click', function () { if (x[0] !== active) gotoTab(x[0]); });
       seg.appendChild(b);
@@ -2349,6 +2455,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     }).then(function () { $('hbDelete').disabled = false; });
   });
   $('dash').insertBefore(rswEl('dash'), $('dash').firstChild);
+  $('pray').insertBefore(rswEl('pray'), $('pray').firstChild);
   attachPTR($('habit'));
 
   /* ---------- Thông báo đẩy (chỉ điện thoại / máy tính bảng) ---------- */
@@ -2453,9 +2560,9 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   // Service worker báo: có thông báo mới (làm mới dữ liệu) / người dùng chạm thông báo (mở đúng màn)
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (ev) {
     var m = ev.data || {};
-    if (m.type === 'push' && state.session) { refresh(); if (hs.loaded) loadHabits(); }
+    if (m.type === 'push' && state.session) { refresh(true); if (hs.loaded) loadHabits(); }
     if (m.type === 'go' && state.session) {
-      var g = /[?&]go=(chat|dash|habit)/.exec(m.url || '');
+      var g = /[?&]go=(chat|dash|habit|pray)/.exec(m.url || '');
       if (g) { show('app'); gotoTab(g[1]); }
     }
   });
@@ -2670,8 +2777,8 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     loadReader(key);
   }
   function closeReader() { readerOpen = false; $('reader').classList.add('hidden'); $('tocSheet').classList.add('hidden'); }
-  $('btnPrayNight').addEventListener('click', function () { openReader('night'); });
-  $('btnPrayConfess').addEventListener('click', function () { openReader('confess'); });
+  $('prayNight').addEventListener('click', function () { openReader('night'); });
+  $('prayConfess').addEventListener('click', function () { openReader('confess'); });
   $('readerBack').addEventListener('click', function () {
     if (history.state && history.state.reader) history.back(); else closeReader();
   });
@@ -2686,7 +2793,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     demoOn = on;
     if (!on) demo = null;
     $('demoBanner').classList.toggle('hidden', !on);
-    $('btnPrayConfess').classList.toggle('hidden', on);
+    $('prayConfess').classList.toggle('hidden', on);
     updateAcctButtons();
     $('acctLogout').lastChild.textContent = on ? 'Thoát trải nghiệm' : 'Đăng xuất';
   }
@@ -2745,7 +2852,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     return err ? Promise.reject(new Error(err)) : Promise.resolve(Object.assign({ ok: true }, out));
   }
   function enterDemo() {
-    state.session = 'demo'; state.user = 'Khách'; state.items = []; state.tab = 'chat';
+    state.session = 'demo'; state.user = 'Khách'; state.items = []; state.tab = 'dash';
     hs.items = []; hs.logs = []; hs.done = {}; hs.loaded = false; hs.error = '';
     setDemo(true); demoSeed();
     state.config = demo.config; state.items = demo.items.slice(); state.loading = false;
@@ -2756,7 +2863,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   /* ---------- Khởi động ---------- */
   state.session = store.get('pf_session') === '1' ? '1' : ''; state.user = store.get('pf_user'); // phiên bản cũ lưu mã trong máy: bỏ, bắt đăng nhập lại
   state.lastSync = +store.get('pf_sync') || 0;
-  var goMatch = /[?&]go=(dash|habit)/.exec(location.search); // lối tắt từ icon app / thông báo
+  var goMatch = /[?&]go=(chat|dash|habit|pray)/.exec(location.search); // lối tắt từ icon app / thông báo
   if (goMatch) state.tab = goMatch[1];
   loadQueue(); loadHabitCache();
   applyTheme(store.get('pf_theme'));
@@ -2766,7 +2873,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   } else if (c0) {
     // Có bản sao cục bộ: vào app ngay, tải mới ở nền.
     state.config = c0.config || {}; state.role = c0.role || ''; state.items = c0.items || []; restoreQueue();
-    applyConfig(); show('app'); setOnline(); refresh();
+    applyConfig(); show('app'); setOnline(); refresh(true);
   } else {
     restoreQueue();
     enterApp();

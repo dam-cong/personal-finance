@@ -415,3 +415,42 @@ test('Apps Script: thiếu/sai TOKEN bị từ chối, GET không dùng được
   assert.strictEqual(gas.post({ token: 'token-test-123', action: 'list' }).error, 'unauthorized');
   assert.strictEqual(gas.post({ token: 'token-test-123', action: 'list', auth: { u: 'x', h: 'y', pv: 1 } }).error, 'unauthorized');
 });
+
+/* ---------- Hiệu năng: cache users/houses không được làm chậm hiệu lực quyền ---------- */
+test('cache: xoá thành viên và đổi mật khẩu có hiệu lực ngay dù cache đang nóng', async () => {
+  world();
+  const a = await createHouse('Nhà A', 'chunha', 'matkhau-tot-1', '1.1.1.1');
+  const m = { cookie: await join(a.code, 'thanhvien', 'matkhau-tot-2', '1.1.1.2') };
+  // làm nóng cache bằng vài lệnh chỉ đọc
+  for (let i = 0; i < 3; i++) { await call({ action: 'list' }, m.cookie); await call({ action: 'list' }, a.cookie); }
+  assert.strictEqual((await call({ action: 'list' }, m.cookie)).body.ok, true);
+  const rm = await call({ action: 'remove_member', username: 'thanhvien' }, a.cookie);
+  assert.strictEqual(rm.body.ok, true);
+  assert.notStrictEqual((await call({ action: 'list' }, m.cookie)).status, 200); // bị đuổi → hết phiên ngay
+  // chủ nhà đổi mật khẩu → phiên cũ (thiết bị khác) mất hiệu lực ngay
+  const old = a.cookie;
+  const ch = await call({ action: 'change_password', old_password: 'matkhau-tot-1', new_password: 'matkhau-moi-99' }, old);
+  assert.strictEqual(ch.body.ok, true, JSON.stringify(ch.body));
+  const stale = await call({ action: 'list' }, old);
+  assert.notStrictEqual(stale.status, 200);
+});
+
+test('cache: cấu hình nhà đổi xong thấy ngay; nhà khác không lẫn', async () => {
+  world();
+  const a = await createHouse('Nhà A', 'chunha', 'matkhau-tot-1', '2.1.1.1');
+  const b = await createHouse('Nhà B', 'chuhai', 'matkhau-tot-1', '2.1.1.2');
+  await call({ action: 'list' }, a.cookie); await call({ action: 'list' }, b.cookie);
+  const s = await call({ action: 'setconfig', values: { household_name: 'Nhà Mới' } }, a.cookie);
+  assert.strictEqual(s.body.ok, true, JSON.stringify(s.body));
+  assert.strictEqual((await call({ action: 'list' }, a.cookie)).body.config.household_name, 'Nhà Mới');
+  assert.notStrictEqual((await call({ action: 'list' }, b.cookie)).body.config.household_name, 'Nhà Mới');
+});
+
+test('hiệu năng: số thao tác Sheet mỗi lệnh nằm trong ngân sách khi cache nóng', async () => {
+  world();
+  const a = await createHouse('Nhà A', 'chunha', 'matkhau-tot-1', '3.1.1.1');
+  const ops = async (body) => { await call(body, a.cookie); gas.resetOps(); await call(body, a.cookie); return gas.ops.n; };
+  assert.ok(await ops({ action: 'list' }) <= 10, 'list');
+  assert.ok(await ops({ action: 'house_info' }) <= 6, 'house_info');
+  assert.ok(await ops({ action: 'add', content: 'Cafe', amount: 1000 }) <= 12, 'add');
+});

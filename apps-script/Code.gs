@@ -53,17 +53,30 @@ var AUTHED = {
   house_info: 1, regenerate_code: 1, remove_member: 1, set_password: 1
 };
 
+// Lệnh không ghi gì vào tab users/houses và không cần khoá.
+var SENSITIVE = { setconfig: 1, regenerate_code: 1, remove_member: 1, set_password: 1 };
+var TOUCHES_USERS = { setconfig: 1, regenerate_code: 1, remove_member: 1, set_password: 1, upgrade_pass: 1, register_join: 1, register_create: 1 };
+var READONLY = { list: 1, house_info: 1, push_get: 1, auth_try: 1 };
+
 function handle_(p) {
+  memo_ = {}; cacheOff_ = false; // mỗi request bắt đầu sạch (Apps Script thật cũng khởi tạo lại biến toàn cục)
   var token = PropertiesService.getScriptProperties().getProperty('TOKEN');
   if (!token || !safeEq_(p.token, token)) return json_({ ok: false, error: 'unauthorized' });
 
-  var lock = LockService.getScriptLock();
-  lock.waitLock(10000);
+  var a = p.action;
+  // Lệnh chỉ đọc không cần khoá toàn cục (đỡ xếp hàng); lệnh ghi đọc Sheet trực tiếp (không cache) rồi xoá cache khi xong.
+  var readOnly = !!READONLY[a];
+  var lock = null;
+  if (!readOnly) {
+    lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    cacheOff_ = !AUTHED[a]; // đăng nhập/đăng ký/lệnh nội bộ: đọc thẳng Sheet
+  }
   try {
-    var a = p.action;
     if (AUTHED[a]) {
       var me = authCheck_(p.auth);
       if (!me) return json_({ ok: false, error: 'unauthorized' });
+      if (SENSITIVE[a]) cacheOff_ = true; // lệnh sửa users/houses: đọc lại thẳng Sheet sau khi xác minh
       p.username = me.username; // luôn lấy từ Sheet, bỏ qua mọi giá trị client
       p.house_id = me.house_id;
       p.role = me.role;
@@ -100,7 +113,10 @@ function handle_(p) {
   } catch (err) {
     return json_({ ok: false, error: 'server_error' });
   } finally {
-    lock.releaseLock();
+    if (lock) {
+      if (TOUCHES_USERS[a]) bustCache_(); // chỉ lệnh sửa users/houses mới làm cache cũ
+      lock.releaseLock();
+    }
   }
 }
 
@@ -137,7 +153,38 @@ function clean_(v, max) {
   return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
 }
 
-function readHouses_() {
+/* ---------- Cache users/houses (giảm đọc Sheet mỗi request) ----------
+ * Khoá cache có "phiên bản"; mọi lệnh ghi đổi phiên bản khi xong nên bản cũ không bao giờ được đọc lại.
+ * Giới hạn: sửa tay trực tiếp trên Sheet có thể chậm hiệu lực tối đa CACHE_TTL giây (chạy bustCache_() để ép ngay). */
+var CACHE_TTL = 120;
+var cacheOff_ = false, memo_ = {};
+function cacheVer_(c) {
+  var v = c.get('pf-ver');
+  if (!v) { v = Utilities.getUuid().slice(0, 8); c.put('pf-ver', v, 21600); }
+  return v;
+}
+function cached_(name, loader) {
+  if (cacheOff_) return loader();
+  if (memo_[name]) return memo_[name];
+  var c = null, key = null;
+  try {
+    c = CacheService.getScriptCache();
+    key = 'pf-' + name + '|' + cacheVer_(c);
+    var hit = c.get(key);
+    if (hit) return (memo_[name] = JSON.parse(hit));
+  } catch (e) { c = null; }
+  var val = loader();
+  memo_[name] = val;
+  if (c) { try { c.put(key, JSON.stringify(val), CACHE_TTL); } catch (e) { /* quá lớn: bỏ qua cache */ } }
+  return val;
+}
+function bustCache_() {
+  memo_ = {};
+  try { CacheService.getScriptCache().put('pf-ver', Utilities.getUuid().slice(0, 8), 21600); } catch (e) { /* bỏ qua */ }
+}
+
+function readHouses_() { return cached_('houses', readHousesRaw_); }
+function readHousesRaw_() {
   var sh = ensureSheet_(HOUSE_SHEET, HOUSE_HEADER);
   if (sh.getLastRow() < 2) return [];
   var out = [];
@@ -177,7 +224,8 @@ function genCode_() {
   throw new Error('không sinh được mã nhà');
 }
 
-function readUsers_() {
+function readUsers_() { return cached_('users', readUsersRaw_); }
+function readUsersRaw_() {
   var sh = ensureSheet_(USER_SHEET, USER_HEADER);
   if (sh.getLastRow() < 2) return [];
   var out = [];
@@ -712,6 +760,7 @@ function habitAll_(p) {
 // Nâng cấp từ bản một nhà: tạo nhà đầu tiên từ tab config + users cũ, gán nhà cho dữ liệu cũ.
 // Chạy MỘT lần. ownerName: tên chủ nhà (mặc định người đầu tiên trong danh sách cũ). Mã nhà xem trong tab houses (sửa tay được).
 function migrate(ownerName) {
+  cacheOff_ = true; // chạy tay: luôn đọc Sheet thật, xong thì xoá cache
   setup();
   if (readHouses_().length) throw new Error('Đã có nhà trong tab houses, không migrate lại.');
   var cfg = readConfigLegacy_();
@@ -747,6 +796,7 @@ function migrate(ownerName) {
     ps.getRange(2, 10, m, 1).setNumberFormat('@').setValues(eps.map(function (r) { return [r[0] === '' ? '' : id]; }));
   }
   Logger.log('Đã migrate. Mã nhà: ' + code + ' | chủ nhà: ' + owner);
+  bustCache_();
   return code;
 }
 
@@ -763,6 +813,7 @@ function readConfigLegacy_() {
 
 // Đặt lại mật khẩu cho người quên: mật khẩu tạm được băm lại ở lần đăng nhập đầu; mọi thiết bị cũ bị đăng xuất.
 function adminResetPassword(username, tempPassword) {
+  cacheOff_ = true; // chạy tay: luôn đọc Sheet thật, xong thì xoá cache
   var u = findUser_(username);
   if (!u) throw new Error('Không có người dùng này.');
   if (!tempPassword || String(tempPassword).length < 8) throw new Error('Mật khẩu tạm phải từ 8 ký tự.');
@@ -772,14 +823,17 @@ function adminResetPassword(username, tempPassword) {
   sh.getRange(u.row, 7).setNumberFormat('@').setValue(String(u.pv + 1));
   sh.getRange(u.row, 9).setNumberFormat('@').setValue(String(tempPassword));
   log_('admin_reset_password', u.house_id, u.username, '');
+  bustCache_();
 }
 
 // Xoá mật khẩu chữ thường còn sót của tài khoản đã được băm.
 function purgeLegacy() {
+  cacheOff_ = true; // chạy tay: luôn đọc Sheet thật, xong thì xoá cache
   var sh = ensureSheet_(USER_SHEET, USER_HEADER);
   var n = 0;
   readUsers_().forEach(function (u) {
     if (u.legacy_pass && u.pass_hash) { sh.getRange(u.row, 9).setNumberFormat('@').setValue(''); n++; }
   });
   Logger.log('Đã xoá ' + n + ' mật khẩu chữ thường dư.');
+  bustCache_();
 }

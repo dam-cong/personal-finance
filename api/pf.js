@@ -115,6 +115,8 @@ function send(res, status, obj) {
   res.setHeader('Cache-Control', 'no-store');
   res.end(JSON.stringify(obj));
 }
+// Ghi log chẩn đoán lên Vercel Logs: chỉ mã lỗi, không bao giờ ghi dữ liệu, mật khẩu hay token.
+function diag(where, what) { try { console.error('[pf] ' + where + ': ' + String(what && what.error || what && what.message || what).slice(0, 120)); } catch (e) { /* bỏ qua */ } }
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 const str = function (v, max) { return typeof v === 'string' ? v.slice(0, max) : ''; };
 
@@ -122,6 +124,7 @@ const str = function (v, max) { return typeof v === 'string' ? v.slice(0, max) :
 const PASS_ERR = { bad_code: 400, username_unavailable: 409, too_many: 429, invalid: 400 };
 function upstreamFail(res, d) {
   if (d && PASS_ERR[d.error]) return send(res, PASS_ERR[d.error], { ok: false, error: d.error });
+  diag('register', d);
   return send(res, 502, { ok: false, error: 'upstream_error' });
 }
 
@@ -141,7 +144,7 @@ async function handler(req, res) {
     if (b.action === 'login') {
       const name = str(b.username, 60).trim(), pw = str(b.password, 200);
       const r = await gas({ action: 'auth_try', username: name, iph: iph });
-      if (!r || !r.ok) return send(res, 502, { ok: false, error: 'upstream_error' });
+      if (!r || !r.ok) { diag('auth_try', r); return send(res, 502, { ok: false, error: 'upstream_error' }); }
       if (r.blocked) return send(res, 429, { ok: false, error: 'too_many' });
       const u = r.user && r.user.status === 'active' ? r.user : null;
       let ok = false, legacy = false;
@@ -202,6 +205,7 @@ async function handler(req, res) {
       if (d && d.error === 'unauthorized') { setCookie(req, res, '', 0); return send(res, 401, { ok: false, error: 'unauthorized' }); }
       const status = { not_found: 404, forbidden: 403, invalid: 400 }[d && d.error] || (d && /^invalid_/.test(String(d.error)) ? 400 : 0);
       if (status) return send(res, status, { ok: false, error: d.error });
+      diag('upstream', d);
       return send(res, 502, { ok: false, error: 'upstream_error' });
     };
 
@@ -313,6 +317,7 @@ async function handler(req, res) {
     }
     return send(res, 400, { ok: false, error: 'unknown_action' });
   } catch (err) {
+    diag('exception', err);
     return send(res, 502, { ok: false, error: 'upstream_error' });
   }
 }

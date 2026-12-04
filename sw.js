@@ -1,6 +1,6 @@
 // Service worker: để mở được app khi mất mạng. Network-first nên online luôn là bản mới nhất,
 // cập nhật code không cần người dùng cài lại. Không bao giờ cache /api/pf (dữ liệu và phiên đăng nhập).
-const CACHE = 'famfin-shell-v4';
+const CACHE = 'famfin-shell-v5';
 const SHELL = ['/', '/parser.js', '/habits.js', '/md.js','/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -19,8 +19,11 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
+  const cachedCopy = () => caches.match(req.mode === 'navigate' ? '/' : req, { ignoreSearch: true });
+  // Mạng chậm quá 3 giây thì mở ngay bản đã lưu (lần sau có bản mới nhờ cập nhật nền)
+  const slow = new Promise((resolve) => setTimeout(() => resolve(cachedCopy().then((r) => r || new Promise(() => {}))), 3000));
   e.respondWith(
-    fetch(req)
+    Promise.race([fetch(req)
       .then((res) => {
         if (res.ok) {
           const copy = res.clone();
@@ -29,7 +32,7 @@ self.addEventListener('fetch', (e) => {
         }
         return res;
       })
-      .catch(() => caches.match(req.mode === 'navigate' ? '/' : req, { ignoreSearch: true }))
+      .catch(() => cachedCopy()), slow])
   );
 });
 
