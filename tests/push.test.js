@@ -7,6 +7,7 @@ process.env.VAPID_SUBJECT = 'mailto:test@example.com';
 process.env.CRON_SECRET = 'cron-secret-test';
 process.env.APPS_SCRIPT_URL = 'https://example.test/exec';
 process.env.APPS_TOKEN = 'token-test-123';
+process.env.PASSWORD_PEPPER = 'pepper-test';
 
 const push = require('../api/_push');
 const remind = require('../api/remind');
@@ -27,13 +28,13 @@ function fakeGas(state) {
     return { ok: false, error: 'unknown_action' };
   };
 }
-const sub = (user, ep, o) => Object.assign({ username: user, endpoint: ep, p256dh: 'k', auth: 'a', spend: true, habit: true, last_habit_date: '' }, o || {});
+const sub = (user, ep, o) => Object.assign({ username: user, house_id: 'H1', endpoint: ep, p256dh: 'k', auth: 'a', spend: true, habit: true, last_habit_date: '' }, o || {});
 
 test('notifySpend: không gửi cho người ghi, tôn trọng công tắc spend', async () => {
   const sent = [];
   push.setSender(async (s, payload) => { sent.push([s.endpoint, payload]); return 'ok'; });
   const st = { subs: [sub('hiendc', 'e1'), sub('trangdt', 'e2'), sub('trangdt', 'e3', { spend: false })] };
-  const r = await push.notifySpend(fakeGas(st), 'hiendc', { id: 9, content: 'Cafe', amount: 45000 });
+  const r = await push.notifySpend(fakeGas(st), 'hiendc', { id: 9, content: 'Cafe', amount: 45000 }, 'H1');
   assert.strictEqual(r.sent, 1);
   assert.deepStrictEqual(sent.map((x) => x[0]), ['e2']);
   assert.match(sent[0][1].title, /hiendc vừa chi 45\.000đ/);
@@ -43,7 +44,7 @@ test('notifySpend: không gửi cho người ghi, tôn trọng công tắc spend
 test('notifySpend: đăng ký đã chết (gone) bị xoá', async () => {
   push.setSender(async () => 'gone');
   const st = { subs: [sub('trangdt', 'chet')] };
-  const r = await push.notifySpend(fakeGas(st), 'hiendc', { id: 1, content: 'x', amount: 1000 });
+  const r = await push.notifySpend(fakeGas(st), 'hiendc', { id: 1, content: 'x', amount: 1000 }, 'H1');
   assert.strictEqual(r.removed, 1);
   assert.strictEqual(st.subs.length, 0);
 });
@@ -52,7 +53,7 @@ test('notifySpend: không cấu hình VAPID thì không làm gì', async () => {
   const keep = process.env.VAPID_PRIVATE_KEY; delete process.env.VAPID_PRIVATE_KEY;
   push.setSender(async () => { throw new Error('không được gọi'); });
   const st = { subs: [sub('trangdt', 'e2')] };
-  const r = await push.notifySpend(fakeGas(st), 'hiendc', { id: 1, content: 'x', amount: 1 });
+  const r = await push.notifySpend(fakeGas(st), 'hiendc', { id: 1, content: 'x', amount: 1 }, 'H1');
   assert.strictEqual(r.sent, 0);
   assert.strictEqual(st.calls.length, 0);
   process.env.VAPID_PRIVATE_KEY = keep;
@@ -145,24 +146,37 @@ test('/api/remind: đúng CRON_SECRET → chạy và trả thống kê', async (
   assert.strictEqual(r.body.ok, true);
 });
 
-test('/api/pf: push_subscribe chỉ nhận từ thiết bị di động và gắn với user trong session', async () => {
-  const st = { subs: [], calls: [] };
+test('notifySpend: không bao giờ gửi sang nhà khác, thiếu houseId thì không gửi ai', async () => {
+  const sent = [];
+  push.setSender(async (s) => { sent.push(s.endpoint); return 'ok'; });
+  const st = { subs: [sub('trangdt', 'cung-nha'), sub('nguoila', 'nha-khac', { house_id: 'H2' })] };
+  const item = { id: 9, content: 'Cafe', amount: 45000 };
+  await push.notifySpend(fakeGas(st), 'hiendc', item, 'H1');
+  assert.deepStrictEqual(sent, ['cung-nha']);
+  sent.length = 0;
+  await push.notifySpend(fakeGas(st), 'hiendc', item, undefined);
+  assert.deepStrictEqual(sent, []);
+});
+
+test('/api/pf: push_subscribe chỉ nhận từ thiết bị di động và gắn với user trong phiên', async () => {
+  const st = { calls: [] };
   global.fetch = async (url, opts) => {
     const p = JSON.parse(opts.body); st.calls.push(p);
-    if (p.action === 'list') return { json: async () => ({ ok: true, config: { users: 'hiendc:1998' }, items: [] }) };
     if (p.action === 'push_save') return { json: async () => ({ ok: true }) };
     return { json: async () => ({ ok: false, error: 'unknown_action' }) };
   };
-  let r = await callHandler(pf, { method: 'POST', body: { action: 'login', username: 'hiendc', password: '1998' }, headers: {} });
-  const auth = { authorization: 'Bearer ' + r.body.session };
+  const cookie = 'pf_s=' + pf._test.sign('token-test-123', { u: 'hiendc', h: 'H1', pv: 1 });
+  const auth = { cookie };
   const subscription = { endpoint: 'https://push.example/abc', keys: { p256dh: 'pk', auth: 'ak' } };
 
-  r = await callHandler(pf, { method: 'POST', body: { action: 'push_subscribe', subscription, spend: true, habit: true }, headers: auth });
+  let r = await callHandler(pf, { method: 'POST', body: { action: 'push_subscribe', subscription, spend: true, habit: true }, headers: auth });
   assert.strictEqual(r.status, 400); // thiếu mobile: true
-  r = await callHandler(pf, { method: 'POST', body: { action: 'push_subscribe', subscription, spend: true, habit: false, mobile: true, username: 'trangdt' }, headers: auth });
+  r = await callHandler(pf, { method: 'POST', body: { action: 'push_subscribe', subscription, spend: true, habit: false, mobile: true, username: 'trangdt', house_id: 'H2' }, headers: auth });
   assert.strictEqual(r.status, 200);
   const saved = st.calls.find((c) => c.action === 'push_save');
-  assert.strictEqual(saved.username, 'hiendc');
+  assert.deepStrictEqual(saved.auth, { u: 'hiendc', h: 'H1', pv: 1 }); // danh tính chỉ lấy từ phiên
+  assert.strictEqual(saved.username, undefined);
+  assert.strictEqual(saved.house_id, undefined);
   assert.strictEqual(saved.habit, false);
   r = await callHandler(pf, { method: 'POST', body: { action: 'push_subscribe', subscription, mobile: true }, headers: {} });
   assert.strictEqual(r.status, 401);

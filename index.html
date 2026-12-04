@@ -95,7 +95,23 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   .btn { border: 0; border-radius: 9999px; background: var(--primary); color: #fff; padding: 14px 22px; font-size: 16px; font-weight: 700;
          box-shadow: 0 10px 20px -10px var(--primary); transition: transform .1s, opacity .2s; }
   .btn:active { transform: scale(.97); }
+  .btn.ghost { background: transparent; color: var(--primary); box-shadow: inset 0 0 0 2px var(--primary); }
+  #gate .gcard .btn.ghost { margin-top: -2px; }
+  .iosguide { text-align: left; font-size: 13px; line-height: 1.5; color: var(--text); background: var(--bg, #f1f5f9); border-radius: 16px; padding: 10px 14px; margin: 0; }
+  .iosguide b { color: var(--primary); }
   .btn:disabled { opacity: .55; }
+  .codebox { display: flex; align-items: center; gap: 8px; }
+  .codebox .code { flex: 1; min-width: 0; font: 700 20px/1 ui-monospace, Consolas, monospace; letter-spacing: .12em; text-align: center;
+                   background: var(--soft); border-radius: 9999px; padding: 13px 10px; user-select: all; word-break: break-all; }
+  .codebox .btn { padding: 12px 16px; font-size: 14px; flex: none; }
+  .members { display: flex; flex-direction: column; gap: 4px; text-align: left; }
+  .mrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 600; padding: 4px 6px 4px 12px;
+          background: var(--soft); border-radius: 9999px; }
+  .mrow .role { font-size: 11px; font-weight: 700; color: var(--muted); margin-left: 6px; }
+  .mrow .link { padding: 6px 10px; font-size: 13px; }
+  .forgot { font-size: 12px; color: var(--muted); }
+  .forgot a { color: var(--primary); font-weight: 700; text-decoration: none; }
+  .nudge { font-size: 12px; font-weight: 600; color: #92400e; background: #fef3c7; border-radius: 14px; padding: 8px 12px; text-align: left; }
   .withic { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
   .link.back { font-size: 15px; font-weight: 700; color: var(--text); }
   .btn.danger { background: var(--danger); box-shadow: 0 10px 20px -10px var(--danger); }
@@ -591,7 +607,72 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
       <input id="inPass" type="password" autocomplete="current-password" maxlength="80" required></div>
     <div class="err" id="loginErr" role="alert"></div>
     <button class="btn" id="loginBtn" type="submit">Đăng nhập</button>
+    <button class="link" id="btnReg" type="button">Chưa có tài khoản? <b>Đăng ký</b></button>
+    <button class="btn ghost withic" id="btnDemo" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14l11-7z"/></svg>Trải nghiệm</button>
+    <button class="btn ghost withic hidden" id="btnAddHome" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>Thêm vào màn hình chính</button>
+    <div class="iosguide hidden" id="addHomeGuide" role="status"></div>
+    <div class="forgot">Quên mật khẩu? Liên hệ HienDC - <a href="tel:0363729276">0363729276</a></div>
   </form>
+  <form class="gcard compact hidden" id="regForm">
+    <div class="chead">
+      <img src="icons/icon-192.png" alt="">
+      <div><h2>Đăng ký</h2><p id="regSub"></p></div>
+    </div>
+    <div class="themeseg" id="regSeg">
+      <button type="button" data-m="join" class="active">Tham gia nhà</button><button type="button" data-m="create">Tạo nhà mới</button>
+    </div>
+    <div class="field" id="fCode"><label for="inRegCode">Mã nhà</label>
+      <input id="inRegCode" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="40" placeholder="Hỏi chủ nhà để lấy mã"></div>
+    <div class="field hidden" id="fHouse"><label for="inRegHouse">Tên nhà</label>
+      <input id="inRegHouse" maxlength="60" placeholder="Nhà của tôi"></div>
+    <div class="field"><label for="inRegUser">Tên đăng nhập</label>
+      <input id="inRegUser" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30" placeholder="3–30 ký tự: a-z, 0-9, . _"></div>
+    <div class="field"><label for="inRegPass">Mật khẩu</label>
+      <input id="inRegPass" type="password" autocomplete="new-password" maxlength="100" placeholder="Từ 8 ký tự"></div>
+    <div class="field"><label for="inRegPass2">Nhập lại mật khẩu</label>
+      <input id="inRegPass2" type="password" autocomplete="new-password" maxlength="100"></div>
+    <div class="err" id="regErr" role="alert"></div>
+    <div class="brow">
+      <button class="link danger" id="regCancel" type="button">Huỷ</button>
+      <button class="btn" id="regBtn" type="submit">Đăng ký</button>
+    </div>
+  </form>
+  <div class="gcard hidden" id="regDone">
+    <img src="icons/icon-192.png" alt="">
+    <h2>Đã tạo nhà</h2>
+    <p>Gửi <b>mã nhà</b> này cho người thân để họ đăng ký vào cùng nhà. Bạn xem lại được trong Tài khoản → Nhà của bạn.</p>
+    <div class="codebox"><div class="code" id="doneCode"></div><button class="btn" id="doneCopy" type="button">Sao chép</button></div>
+    <button class="btn" id="doneGo" type="button">Vào app</button>
+  </div>
+  <form class="gcard compact hidden" id="pwForm">
+    <div class="chead">
+      <img src="icons/icon-192.png" alt="">
+      <div><h2>Đổi mật khẩu</h2><p>Các thiết bị khác sẽ bị đăng xuất.</p></div>
+    </div>
+    <div class="field"><label for="inPwOld">Mật khẩu hiện tại</label>
+      <input id="inPwOld" type="password" autocomplete="current-password" maxlength="200"></div>
+    <div class="field"><label for="inPwNew">Mật khẩu mới</label>
+      <input id="inPwNew" type="password" autocomplete="new-password" maxlength="100" placeholder="Từ 8 ký tự"></div>
+    <div class="field"><label for="inPwNew2">Nhập lại mật khẩu mới</label>
+      <input id="inPwNew2" type="password" autocomplete="new-password" maxlength="100"></div>
+    <div class="err" id="pwErr" role="alert"></div>
+    <div class="brow">
+      <button class="link danger" id="pwCancel" type="button">Huỷ</button>
+      <button class="btn" id="pwBtn" type="submit">Đổi mật khẩu</button>
+    </div>
+  </form>
+  <div class="gcard compact hidden" id="houseForm">
+    <div class="chead">
+      <img src="icons/icon-192.png" alt="">
+      <div><h2 id="houseName">Nhà của bạn</h2><p>Người có mã nhà đăng ký được vào nhà này.</p></div>
+    </div>
+    <div class="field"><label>Mã nhà</label>
+      <div class="codebox"><div class="code" id="houseCode">…</div><button class="btn" id="houseCopy" type="button">Sao chép</button></div></div>
+    <div class="field"><label>Thành viên</label><div class="members" id="houseMembers"></div></div>
+    <div class="err" id="houseErr" role="alert"></div>
+    <button class="link danger hidden" id="houseRegen" type="button">Đổi mã nhà (mã cũ sẽ không dùng được nữa)</button>
+    <button class="link back withic" id="houseBack" type="button">Quay lại</button>
+  </div>
   <form class="gcard compact hidden" id="cfgForm">
     <div class="chead">
       <img src="icons/icon-192.png" alt="">
@@ -624,6 +705,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
         <button type="button" data-t="auto">Tự động</button><button type="button" data-t="light">Sáng</button><button type="button" data-t="dark">Tối</button>
       </div></div>
     <div class="syncinfo" id="syncInfo"></div>
+    <div class="nudge hidden" id="pwNudge">Mật khẩu của bạn còn yếu, nên đổi sang mật khẩu mới (từ 8 ký tự).</div>
     <button class="btn withic hidden" id="btnInstall" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Cài app lên màn hình chính</button>
     <div class="syncinfo hidden" id="installHint">Cài app: bấm nút Chia sẻ trong Safari rồi chọn “Thêm vào MH chính”.</div>
     <div class="notif hidden" id="notifBox">
@@ -645,6 +727,8 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
       <button class="btn withic" id="btnPrayNight" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Cầu nguyện kinh tối</button>
       <button class="btn withic" id="btnPrayConfess" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>Xét mình xưng tội</button>
     </div>
+    <button class="btn withic" id="acctHouse" type="button">Nhà của bạn</button>
+    <button class="btn withic" id="acctPw" type="button">Đổi mật khẩu</button>
     <button class="btn withic" id="acctConfig" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Cấu hình nhà</button>
     <button class="btn danger withic" id="acctLogout" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>Đăng xuất</button>
     <button class="link back withic" id="acctCancel" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Quay lại</button>
@@ -678,6 +762,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   </div>
 
   <div class="netbanner hidden" id="netBanner" role="status"></div>
+  <div class="netbanner hidden" id="demoBanner" role="status">Chế độ trải nghiệm — dữ liệu không được lưu</div>
 
   <main id="main" data-tab="chat">
     <div class="wrap">
@@ -851,9 +936,11 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   'use strict';
   var TZ_OFFSET = 7 * 3600 * 1000; // múi giờ Việt Nam
   var DAY = 86400000;
+  var demoOn = false;
   var store = {
     get: function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
-    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    // Chế độ trải nghiệm không được ghi dữ liệu/phiên đăng nhập vào máy (chỉ giữ cài đặt giao diện)
+    set: function (k, v) { if (demoOn && /^pf_(session|user|cache|sync|queue|habits|hq|push)$/.test(k)) return; try { localStorage.setItem(k, v); } catch (e) {} },
     del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
   };
   var $ = function (id) { return document.getElementById(id); };
@@ -883,7 +970,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   function short(v) { return v >= 1e6 ? (Math.round(v / 1e5) / 10).toString().replace('.', ',') + 'tr' : v >= 1e3 ? Math.round(v / 1e3) + 'k' : String(v); }
   function initial(s) { return (String(s).trim().charAt(0) || '?').toUpperCase(); }
 
-  var state = { session: '', user: '', config: {}, items: [], tab: 'chat', period: 'month', offset: 0, sel: -1,
+  var state = { session: '', user: '', role: '', config: {}, items: [], tab: 'chat', period: 'month', offset: 0, sel: -1,
     filter: { q: '', user: '', cat: '' }, selCat: '', loading: false, lastSync: 0 };
 
   /* ---------- Nhóm chi tiêu (suy từ nội dung, không cần thêm cột) ---------- */
@@ -933,8 +1020,8 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   function busy(d) { inflight += d; $('busy').classList.toggle('on', inflight > 0); }
   // Mọi lệnh đi qua /api/pf (Vercel function): URL Apps Script và mã chung chỉ nằm trên server.
   function call(payload, noAuth) {
-    var headers = { 'Content-Type': 'application/json' };
-    if (state.session && !noAuth) headers.Authorization = 'Bearer ' + state.session;
+    if (demoOn) return demoCall(payload);
+    var headers = { 'Content-Type': 'application/json' }; // phiên nằm trong cookie HttpOnly, trình duyệt tự gửi
     busy(1);
     return fetch('/api/pf', { method: 'POST', headers: headers, body: JSON.stringify(payload) })
       .catch(function () { throw new Error('network'); }) // fetch chỉ reject khi lỗi mạng
@@ -943,7 +1030,8 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
       }).then(function (d) {
         if (!d.ok) {
           if (d.error === 'unauthorized' && !noAuth) setTimeout(function () { logout('Phiên đăng nhập đã hết hạn, hãy đăng nhập lại.'); }, 0);
-          throw new Error(d.error || 'unknown');
+          var er = new Error(d.error || 'unknown'); er.detail = d.message || '';
+          throw er;
         }
         return d;
       }).then(function (d) { busy(-1); return d; }, function (e) { busy(-1); throw e; });
@@ -960,13 +1048,20 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
       unauthorized: 'Phiên đăng nhập đã hết hạn.',
       push_not_configured: 'Máy chủ chưa cấu hình khoá thông báo (VAPID) trên Vercel.',
       no_api: 'Không gọi được /api/pf. Hãy chạy bằng "npx vercel dev" hoặc dùng bản đã deploy.',
-      network: 'Mất kết nối mạng, thử lại sau.'
+      network: 'Mất kết nối mạng, thử lại sau.',
+      too_many: 'Thử quá nhiều lần, hãy đợi ít phút rồi thử lại.',
+      bad_code: 'Mã nhà không đúng.',
+      username_unavailable: 'Tên đăng nhập không dùng được, hãy chọn tên khác.',
+      invalid_username: 'Tên đăng nhập gồm 3–30 ký tự: chữ thường, số, dấu chấm hoặc gạch dưới.',
+      weak_password: 'Mật khẩu quá yếu (cần từ 8 ký tự, không quá dễ đoán).',
+      wrong_password: 'Mật khẩu hiện tại không đúng.',
+      forbidden_origin: 'Yêu cầu bị từ chối.'
     };
     return m[code] || code;
   }
   // Lưu bản sao cục bộ để lần mở sau hiện ngay, không phải chờ Apps Script (1–2 giây).
   function saveCache() {
-    store.set('pf_cache', JSON.stringify({ config: state.config, items: state.items.filter(function (x) { return !x.pending; }) }));
+    store.set('pf_cache', JSON.stringify({ config: state.config, role: state.role, items: state.items.filter(function (x) { return !x.pending; }) }));
   }
   function cachedData() {
     try { var c = JSON.parse(store.get('pf_cache') || 'null'); return c && Array.isArray(c.items) ? c : null; } catch (e) { return null; }
@@ -975,6 +1070,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     return call({ action: 'list' }).then(function (d) {
       var pending = state.items.filter(function (x) { return x.pending; });
       state.config = d.config || {};
+      state.role = d.role || state.role;
       state.items = (d.items || []).concat(pending);
       state.lastSync = Date.now(); store.set('pf_sync', String(state.lastSync));
       setOnline(true);
@@ -984,22 +1080,29 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     });
   }
   function refresh() {
+    if (demoOn) return Promise.resolve();
     return load().then(function () { renderAll(false); if (state.tab === 'habit') loadHabits(); }).catch(function (err) { if (err.message !== 'unauthorized') setOnline(false); /* giữ dữ liệu đang hiển thị */ });
   }
-  function dropPushOnLogout(sess) {
-    if (!sess || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
-    navigator.serviceWorker.ready.then(function (r) { return r.pushManager.getSubscription(); }).then(function (sub) {
+  // Huỷ đăng ký thông báo của thiết bị (cần phiên còn hiệu lực nên phải làm TRƯỚC khi xoá cookie)
+  function dropPushOnLogout() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return Promise.resolve();
+    return navigator.serviceWorker.ready.then(function (r) { return r.pushManager.getSubscription(); }).then(function (sub) {
       if (!sub) return;
-      fetch('/api/pf', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sess },
-        body: JSON.stringify({ action: 'push_unsubscribe', endpoint: sub.endpoint }) }).catch(function () {});
-      return sub.unsubscribe();
+      return fetch('/api/pf', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'push_unsubscribe', endpoint: sub.endpoint }) }).catch(function () {}).then(function () { return sub.unsubscribe(); });
     }).catch(function () {});
   }
   function logout(msg) {
-    dropPushOnLogout(state.session);
-    store.del('pf_session'); store.del('pf_user'); store.del('pf_cache'); store.del('pf_queue'); queue = [];
+    var wasDemo = demoOn, had = !!state.session;
+    if (!wasDemo && had) {
+      dropPushOnLogout().then(function () {
+        return fetch('/api/pf', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'logout' }) });
+      }).catch(function () {});
+    }
+    setDemo(false);
+    store.del('pf_session'); store.del('pf_user'); store.del('pf_cache'); store.del('pf_queue'); store.del('pf_nudge'); queue = [];
     store.del('pf_habits'); store.del('pf_hq'); hq = []; hs.items = []; hs.logs = []; hs.done = {}; hs.loaded = false; hs.error = '';
-    state.session = ''; state.user = ''; state.items = []; state.config = {};
+    state.session = ''; state.user = ''; state.role = ''; state.items = []; state.config = {};
     state.filter = { q: '', user: '', cat: '' }; state.selCat = '';
     openLogin(msg || '');
   }
@@ -1032,10 +1135,14 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   }
 
   /* ---------- Màn hình ---------- */
-  function show(screen) { // login | acct | cfg | app
+  function show(screen) { // login | reg | regdone | acct | cfg | pw | house | app
     var gate = screen !== 'app';
     $('gate').classList.toggle('hidden', !gate);
-    $('gate').classList.toggle('cfgmode', screen === 'cfg');
+    $('gate').classList.toggle('cfgmode', ['cfg', 'pw', 'house', 'reg'].indexOf(screen) >= 0);
+    $('regForm').classList.toggle('hidden', screen !== 'reg');
+    $('regDone').classList.toggle('hidden', screen !== 'regdone');
+    $('pwForm').classList.toggle('hidden', screen !== 'pw');
+    $('houseForm').classList.toggle('hidden', screen !== 'house');
     $('shell').classList.toggle('hidden', gate);
     $('loginForm').classList.toggle('hidden', screen !== 'login');
     $('acctForm').classList.toggle('hidden', screen !== 'acct');
@@ -1065,8 +1172,15 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     $('inPass').value = ''; $('loginErr').textContent = msg || '';
     show('login');
   }
+  // Cấu hình nhà chỉ dành cho chủ nhà; Nhà của bạn/Đổi mật khẩu cần tài khoản thật (không có ở chế độ trải nghiệm)
+  function updateAcctButtons() {
+    $('acctConfig').classList.toggle('hidden', demoOn || state.role !== 'owner');
+    $('acctHouse').classList.toggle('hidden', demoOn);
+    $('acctPw').classList.toggle('hidden', demoOn);
+    $('pwNudge').classList.toggle('hidden', demoOn || !store.get('pf_nudge'));
+  }
   function openAcct() {
-    renderInstall(); renderNotif();
+    updateAcctButtons(); renderInstall(); renderNotif();
     $('acctName').textContent = state.user;
     $('syncInfo').textContent = state.lastSync ? 'Đồng bộ lần cuối: ' + timeLabel(state.lastSync) + ' ' + dayLabel(state.lastSync).slice(0, 5) : '';
     show('acct');
@@ -1604,18 +1718,32 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   }
   // Cài app lên màn hình chính (Android có sự kiện riêng; iOS chỉ hướng dẫn)
   var deferredInstall = null;
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredInstall = e; });
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredInstall = e; renderInstall(); });
   window.addEventListener('appinstalled', function () { deferredInstall = null; renderInstall(); });
   function renderInstall() {
     var standalone = document.documentElement.classList.contains('standalone');
     var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
     $('btnInstall').classList.toggle('hidden', standalone || !deferredInstall);
     $('installHint').classList.toggle('hidden', standalone || !!deferredInstall || !ios);
+    $('btnAddHome').classList.toggle('hidden', standalone);
+    if (standalone || deferredInstall) $('addHomeGuide').classList.add('hidden');
   }
-  $('btnInstall').addEventListener('click', function () {
-    if (!deferredInstall) return;
-    deferredInstall.prompt(); deferredInstall.userChoice.then(function () { deferredInstall = null; renderInstall(); });
-  });
+  // Tên và icon lấy cố định từ manifest. Android/Chrome hiện hộp cài 1 chạm; iOS không có API nên chỉ hướng dẫn.
+  function doInstall() {
+    if (deferredInstall) {
+      var ev = deferredInstall;
+      ev.prompt(); ev.userChoice.then(function () { deferredInstall = null; renderInstall(); });
+      return;
+    }
+    var g = $('addHomeGuide');
+    g.innerHTML = /iphone|ipad|ipod/i.test(navigator.userAgent)
+      ? '<b>Trên iPhone/iPad:</b> bấm nút <b>Chia sẻ</b> (hình ô vuông có mũi tên) ở thanh Safari, rồi chọn <b>Thêm vào MH chính</b>. Tên và biểu tượng đã được điền sẵn.'
+      : 'Mở menu <b>⋮</b> của trình duyệt rồi chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>. Tên và biểu tượng đã được điền sẵn.';
+    g.classList.remove('hidden');
+  }
+  $('btnInstall').addEventListener('click', doInstall);
+  $('btnAddHome').addEventListener('click', doInstall);
+  renderInstall();
   if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
   window.addEventListener('offline', function () { if (state.session) setOnline(false); });
 
@@ -1741,19 +1869,121 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   $('acctCancel').addEventListener('click', function () { show('app'); });
   $('acctLogout').addEventListener('click', function () { logout(''); });
 
+  // Phiên thật nằm trong cookie HttpOnly; ở máy chỉ giữ cờ "đã đăng nhập" và tên để hiển thị
+  function startSession(d, role) {
+    state.session = '1'; state.user = d.username; state.role = role || '';
+    store.set('pf_session', '1'); store.set('pf_user', d.username);
+    if (d.weak) store.set('pf_nudge', '1');
+  }
+  function errText(err) { return err.detail || friendly(err.message); }
+
   $('loginForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var u = $('inLogin').value.trim(), p = $('inPass').value;
     if (!u || !p) return;
     $('loginErr').textContent = ''; $('loginBtn').disabled = true; $('loginBtn').textContent = 'Đang đăng nhập…';
     call({ action: 'login', username: u, password: p }, true).then(function (d) {
-      state.session = d.session; state.user = d.username;
-      store.set('pf_session', d.session); store.set('pf_user', d.username);
+      startSession(d);
       $('inPass').value = '';
       return enterApp();
     }).catch(function (err) {
       $('loginErr').textContent = friendly(err.message);
     }).then(function () { $('loginBtn').disabled = false; $('loginBtn').textContent = 'Đăng nhập'; });
+  });
+
+  /* ---------- Đăng ký, đổi mật khẩu, nhà của bạn ---------- */
+  var regMode = 'join';
+  function setRegMode(m) {
+    regMode = m;
+    document.querySelectorAll('#regSeg button').forEach(function (b) { b.classList.toggle('active', b.dataset.m === m); });
+    $('fCode').classList.toggle('hidden', m !== 'join');
+    $('fHouse').classList.toggle('hidden', m !== 'create');
+    $('regSub').textContent = m === 'join' ? 'Nhập mã nhà do chủ nhà gửi cho bạn.' : 'Bạn sẽ là chủ nhà và nhận một mã nhà để mời người thân.';
+    $('regErr').textContent = '';
+  }
+  document.querySelectorAll('#regSeg button').forEach(function (b) { b.addEventListener('click', function () { setRegMode(b.dataset.m); }); });
+  $('btnReg').addEventListener('click', function () {
+    ['inRegCode', 'inRegHouse', 'inRegUser', 'inRegPass', 'inRegPass2'].forEach(function (id) { $(id).value = ''; });
+    setRegMode('join'); show('reg');
+  });
+  $('regCancel').addEventListener('click', function () { openLogin(''); });
+  $('regForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var u = $('inRegUser').value.trim().toLowerCase(), p = $('inRegPass').value;
+    if (p !== $('inRegPass2').value) { $('regErr').textContent = 'Hai mật khẩu nhập lại chưa khớp.'; return; }
+    var body = { action: regMode === 'join' ? 'register_join' : 'register_create', username: u, password: p };
+    if (regMode === 'join') body.code = $('inRegCode').value.trim(); else body.house_name = $('inRegHouse').value.trim();
+    if (regMode === 'join' ? !body.code : !body.house_name) { $('regErr').textContent = regMode === 'join' ? 'Hãy nhập mã nhà.' : 'Hãy nhập tên nhà.'; return; }
+    $('regErr').textContent = ''; $('regBtn').disabled = true; $('regBtn').textContent = 'Đang đăng ký…';
+    call(body, true).then(function (d) {
+      startSession(d, regMode === 'create' ? 'owner' : 'member');
+      ['inRegPass', 'inRegPass2'].forEach(function (id) { $(id).value = ''; });
+      if (d.house_code) { $('doneCode').textContent = d.house_code; show('regdone'); return; }
+      return enterApp();
+    }).catch(function (err) { $('regErr').textContent = errText(err); })
+      .then(function () { $('regBtn').disabled = false; $('regBtn').textContent = 'Đăng ký'; });
+  });
+  function copyText(text, btn) {
+    var done = function () { var o = btn.textContent; btn.textContent = 'Đã chép ✓'; setTimeout(function () { btn.textContent = o; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () {});
+  }
+  $('doneCopy').addEventListener('click', function () { copyText($('doneCode').textContent, this); });
+  $('doneGo').addEventListener('click', function () { enterApp(); });
+
+  $('acctPw').addEventListener('click', function () {
+    ['inPwOld', 'inPwNew', 'inPwNew2'].forEach(function (id) { $(id).value = ''; });
+    $('pwErr').textContent = ''; show('pw');
+  });
+  $('pwCancel').addEventListener('click', function () { show('acct'); });
+  $('pwForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if ($('inPwNew').value !== $('inPwNew2').value) { $('pwErr').textContent = 'Hai mật khẩu mới chưa khớp.'; return; }
+    $('pwErr').textContent = ''; $('pwBtn').disabled = true; $('pwBtn').textContent = 'Đang lưu…';
+    call({ action: 'change_password', old_password: $('inPwOld').value, new_password: $('inPwNew').value }).then(function () {
+      store.del('pf_nudge');
+      ['inPwOld', 'inPwNew', 'inPwNew2'].forEach(function (id) { $(id).value = ''; });
+      updateAcctButtons(); show('acct'); notice('🔒 Đã đổi mật khẩu. Các thiết bị khác đã bị đăng xuất.');
+    }).catch(function (err) { if (err.message !== 'unauthorized') $('pwErr').textContent = errText(err); })
+      .then(function () { $('pwBtn').disabled = false; $('pwBtn').textContent = 'Đổi mật khẩu'; });
+  });
+
+  var houseState = null;
+  function renderHouse() {
+    var d = houseState, mine = d.role === 'owner';
+    $('houseName').textContent = d.house.name || 'Nhà của bạn';
+    $('houseCode').textContent = d.house.code;
+    $('houseRegen').classList.toggle('hidden', !mine);
+    var box = $('houseMembers'); box.textContent = '';
+    d.members.forEach(function (m) {
+      var row = h('div', 'mrow');
+      var nm = h('span', '', m.username); nm.appendChild(h('span', 'role', m.role === 'owner' ? 'Chủ nhà' : (m.username === state.user ? 'Bạn' : '')));
+      row.appendChild(nm);
+      if (mine && m.role !== 'owner') {
+        var x = h('button', 'link danger', 'Xoá'); x.type = 'button';
+        x.addEventListener('click', function () {
+          if (!window.confirm('Xoá "' + m.username + '" khỏi nhà? Họ sẽ không đăng nhập được nữa; các khoản chi đã nhập vẫn được giữ.')) return;
+          x.disabled = true;
+          call({ action: 'remove_member', username: m.username }).then(function () {
+            houseState.members = houseState.members.filter(function (y) { return y.username !== m.username; }); renderHouse();
+          }).catch(function (err) { x.disabled = false; $('houseErr').textContent = errText(err); });
+        });
+        row.appendChild(x);
+      }
+      box.appendChild(row);
+    });
+  }
+  $('acctHouse').addEventListener('click', function () {
+    $('houseErr').textContent = ''; $('houseCode').textContent = '…'; $('houseMembers').textContent = '';
+    show('house');
+    call({ action: 'house_info' }).then(function (d) { houseState = d; renderHouse(); })
+      .catch(function (err) { if (err.message !== 'unauthorized') $('houseErr').textContent = errText(err); });
+  });
+  $('houseBack').addEventListener('click', function () { show('acct'); });
+  $('houseCopy').addEventListener('click', function () { if (houseState) copyText(houseState.house.code, this); });
+  $('houseRegen').addEventListener('click', function () {
+    if (!window.confirm('Đổi mã nhà? Mã cũ sẽ không dùng để đăng ký được nữa (người đã vào nhà không bị ảnh hưởng).')) return;
+    call({ action: 'regenerate_code' }).then(function (d) { houseState.house.code = d.code; renderHouse(); })
+      .catch(function (err) { $('houseErr').textContent = errText(err); });
   });
 
   /* ---------- Check-list công việc hằng ngày ---------- */
@@ -2143,6 +2373,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
       .then(function () { store.set('pf_push', JSON.stringify(prefs)); });
   }
   function renderNotif() {
+    if (demoOn) { $('notifBox').classList.add('hidden'); return Promise.resolve(); }
     var mobile = isMobileDevice();
     var info = $('notifInfo');
     $('notifBox').classList.remove('hidden');
@@ -2449,8 +2680,81 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   $('rfsMinus').addEventListener('click', function () { rfs = Math.max(14, rfs - 1); store.set('pf_rfs', String(rfs)); applyRfs(); });
   $('rfsPlus').addEventListener('click', function () { rfs = Math.min(26, rfs + 1); store.set('pf_rfs', String(rfs)); applyRfs(); });
 
+  /* ---------- Chế độ Trải nghiệm: dữ liệu mẫu trong bộ nhớ, không gọi API, không lưu gì ---------- */
+  var demo = null;
+  function setDemo(on) {
+    demoOn = on;
+    if (!on) demo = null;
+    $('demoBanner').classList.toggle('hidden', !on);
+    $('btnPrayConfess').classList.toggle('hidden', on);
+    updateAcctButtons();
+    $('acctLogout').lastChild.textContent = on ? 'Thoát trải nghiệm' : 'Đăng xuất';
+  }
+  function demoSeed() {
+    var now = Date.now(), nid = 1;
+    function ago(d, hr) { return new Date(now - d * DAY - (hr || 0) * 3600000).toISOString(); }
+    var rows = [[0, 1, 'Khách', 'Cafe sáng', 45000], [0, 3, 'Mẹ', 'Đi chợ', 180000], [1, 2, 'Khách', 'Ăn quán', 120000],
+      [1, 6, 'Khách', 'Xăng', 70000], [2, 4, 'Mẹ', 'Tiền điện', 650000], [3, 5, 'Khách', 'Shopee', 230000],
+      [4, 3, 'Khách', 'Trà sữa', 55000], [5, 2, 'Mẹ', 'Siêu thị', 420000], [6, 5, 'Khách', 'Xem phim', 150000]];
+    var today = todayStr(), ids = [1, 2, 3];
+    demo = {
+      nid: 100,
+      config: { app_name: 'FamFin', household_name: 'Nhà trải nghiệm', slogan: 'Dùng thử — dữ liệu sẽ mất khi thoát', monthly_budget: '8000000' },
+      items: rows.map(function (r) { return { id: nid++, created_at: ago(r[0], r[1]), username: r[2], content: r[3], amount: r[4] }; }),
+      habits: [
+        { id: 1, username: state.user, name: 'Đọc kinh tối', emoji: '📿', days: '1,2,3,4,5,6,7', created_date: PH.addDays(today, -14), ended_date: '' },
+        { id: 2, username: state.user, name: 'Tập thể dục', emoji: '🏃', days: '1,3,5', created_date: PH.addDays(today, -14), ended_date: '' },
+        { id: 3, username: state.user, name: 'Đọc sách', emoji: '📚', days: '1,2,3,4,5,6,7', created_date: PH.addDays(today, -14), ended_date: '' }
+      ],
+      logs: []
+    };
+    for (var i = 1; i <= 5; i++) ids.forEach(function (id) { if (id !== 2 || i % 2) demo.logs.push({ date: PH.addDays(today, -i), habit_id: id, username: state.user }); });
+  }
+  function demoCall(b) {
+    var D = demo, out = null, err = '';
+    function find(id) { return D.items.filter(function (x) { return String(x.id) === String(id); })[0]; }
+    switch (b.action) {
+      case 'list': out = { config: D.config, items: D.items.map(function (x) { return Object.assign({}, x); }) }; break;
+      case 'add':
+        var it = { id: D.nid++, created_at: b.created_at || new Date().toISOString(), username: state.user, content: b.content, amount: b.amount };
+        D.items.push(it); out = { item: Object.assign({}, it) }; break;
+      case 'update':
+        var u = find(b.id);
+        if (!u) err = 'not_found'; else { u.content = b.content; u.amount = b.amount; if (b.created_at) u.created_at = b.created_at; out = { item: Object.assign({}, u) }; }
+        break;
+      case 'delete':
+        if (!find(b.id)) err = 'not_found'; else { D.items = D.items.filter(function (x) { return String(x.id) !== String(b.id); }); out = {}; }
+        break;
+      case 'habit_list': out = { today: todayStr(), habits: D.habits.map(function (x) { return Object.assign({}, x); }), logs: D.logs.slice() }; break;
+      case 'habit_save':
+        var h0 = b.id ? D.habits.filter(function (x) { return x.id === Number(b.id); })[0] : null;
+        if (b.id && !h0) { err = 'not_found'; break; }
+        if (h0) { h0.name = b.name; h0.emoji = b.emoji; h0.days = b.days; }
+        else { h0 = { id: D.nid++, username: state.user, name: b.name, emoji: b.emoji, days: b.days, created_date: todayStr(), ended_date: '' }; D.habits.push(h0); }
+        out = { habit: Object.assign({}, h0) }; break;
+      case 'habit_delete':
+        var h1 = D.habits.filter(function (x) { return x.id === Number(b.id) && !x.ended_date; })[0];
+        if (!h1) err = 'not_found'; else { h1.ended_date = todayStr(); out = {}; }
+        break;
+      case 'habit_check':
+        D.logs = D.logs.filter(function (l) { return !(l.date === b.date && l.habit_id === b.habit_id); });
+        if (b.done) D.logs.push({ date: b.date, habit_id: b.habit_id, username: state.user });
+        out = {}; break;
+      default: err = 'unknown_action';
+    }
+    return err ? Promise.reject(new Error(err)) : Promise.resolve(Object.assign({ ok: true }, out));
+  }
+  function enterDemo() {
+    state.session = 'demo'; state.user = 'Khách'; state.items = []; state.tab = 'chat';
+    hs.items = []; hs.logs = []; hs.done = {}; hs.loaded = false; hs.error = '';
+    setDemo(true); demoSeed();
+    state.config = demo.config; state.items = demo.items.slice(); state.loading = false;
+    state.lastSync = 0; applyConfig(); setOnline(true); show('app');
+  }
+  $('btnDemo').addEventListener('click', enterDemo);
+
   /* ---------- Khởi động ---------- */
-  state.session = store.get('pf_session'); state.user = store.get('pf_user');
+  state.session = store.get('pf_session') === '1' ? '1' : ''; state.user = store.get('pf_user'); // phiên bản cũ lưu mã trong máy: bỏ, bắt đăng nhập lại
   state.lastSync = +store.get('pf_sync') || 0;
   var goMatch = /[?&]go=(dash|habit)/.exec(location.search); // lối tắt từ icon app / thông báo
   if (goMatch) state.tab = goMatch[1];
@@ -2461,7 +2765,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     openLogin('');
   } else if (c0) {
     // Có bản sao cục bộ: vào app ngay, tải mới ở nền.
-    state.config = c0.config || {}; state.items = c0.items || []; restoreQueue();
+    state.config = c0.config || {}; state.role = c0.role || ''; state.items = c0.items || []; restoreQueue();
     applyConfig(); show('app'); setOnline(); refresh();
   } else {
     restoreQueue();

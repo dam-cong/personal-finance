@@ -53,12 +53,13 @@ async function deliver(gas, subs, payload, onOk) {
   return { sent: sent, removed: removed };
 }
 
-// Có khoản chi mới: báo cho người KHÁC trong nhà (đã bật "khoản chi mới").
-async function notifySpend(gas, author, item) {
-  if (!configured()) return { sent: 0, removed: 0 };
+// Có khoản chi mới: báo cho người KHÁC trong CÙNG NHÀ (đã bật "khoản chi mới"). Thiếu houseId thì không gửi ai
+// (an toàn mặc định: không bao giờ báo sang nhà khác).
+async function notifySpend(gas, author, item, houseId) {
+  if (!configured() || !houseId) return { sent: 0, removed: 0 };
   const d = await gas({ action: 'push_list' });
   if (!d || !d.ok) return { sent: 0, removed: 0 };
-  const targets = (d.subs || []).filter(function (s) { return s.spend && s.username !== author; });
+  const targets = (d.subs || []).filter(function (s) { return s.spend && s.house_id === houseId && String(s.username).toLowerCase() !== String(author).toLowerCase(); });
   if (!targets.length) return { sent: 0, removed: 0 };
   return deliver(gas, targets, {
     title: author + ' vừa chi ' + money(item.amount),
@@ -116,7 +117,7 @@ async function sendTest(gas, user, kind) {
   if (!configured()) return { ok: false, error: 'push_not_configured' };
   const d = await gas({ action: 'push_list' });
   if (!d || !d.ok) return { ok: false, error: 'upstream_error' };
-  const mine = (d.subs || []).filter(function (s) { return s.username === user; });
+  const mine = (d.subs || []).filter(function (s) { return String(s.username).toLowerCase() === String(user).toLowerCase(); });
   if (!mine.length) return { ok: false, error: 'not_found' };
   const r = await deliver(gas, mine, testPayload(kind, user));
   return { ok: true, sent: r.sent };

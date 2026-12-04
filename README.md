@@ -6,9 +6,11 @@ xem thống kê ở tab Dashboard (tuần / tháng / quý / năm).
 - **Giao diện:** một trang HTML tĩnh (`index.html` + `parser.js`), không cần build.
 - **API + dữ liệu:** Google Apps Script gắn với Google Sheet
   ([`apps-script/Code.gs`](apps-script/Code.gs)).
-- **Cấu hình** (tên nhà, khẩu hiệu, màu, danh sách người nhập): tab `config`
-  trong chính Google Sheet.
-- **Truy cập:** người dùng đăng nhập bằng tài khoản trong dòng `users` của tab `config` (`tên:mật khẩu`). URL Apps Script và mã chung nằm ở biến môi trường Vercel, đi qua `api/pf.js`.
+- **Nhiều nhà:** mỗi nhà có dữ liệu và cấu hình riêng (tab `houses`), nhà nào chỉ xem được dữ liệu nhà đó.
+  Người dùng tự **đăng ký** (tham gia nhà bằng *mã nhà*, hoặc tạo nhà mới), tự **đổi mật khẩu**;
+  chủ nhà sửa cấu hình, đổi mã nhà, xoá thành viên. Tài khoản ở tab `users` (mật khẩu băm scrypt + pepper).
+- **Truy cập:** phiên đăng nhập nằm trong cookie HttpOnly. URL Apps Script, mã chung và pepper nằm ở biến môi trường Vercel, đi qua `api/pf.js`.
+- **Quên mật khẩu:** liên hệ HienDC (xem [hướng dẫn nâng cấp](docs/v2.0/multi-house-accounts-plan.md)).
 
 ## Cấu trúc
 
@@ -19,7 +21,7 @@ parser.js           phân tích "Cafe 45k" → nội dung + số tiền
 icons/, manifest.webmanifest  icon "Thêm vào Màn hình chính" + PWA
 apps-script/Code.gs mã dán vào Apps Script của Google Sheet
 dev-server.js      chạy thử trên máy: node dev-server.js
-tests/              node tests/parser.test.js, node tests/proxy.test.js
+tests/              node --test tests/*.test.js (proxy.test.js chạy Code.gs thật trên Sheet giả: test cách ly giữa các nhà)
 vercel.json         cấu hình deploy static lên Vercel
 docs/               tài liệu (v1.0 đóng băng, v2.0 hiện hành)
 ```
@@ -28,8 +30,10 @@ docs/               tài liệu (v1.0 đóng băng, v2.0 hiện hành)
 
 1. Làm theo [hướng dẫn](docs/v2.0/simple-sheets-guide.md): tạo Sheet + Apps Script,
    đặt `TOKEN`, deploy Web app, lấy URL.
-2. Trong tab `config` của Sheet, đặt dòng `users` = `tên:mật khẩu,tên2:mật khẩu2`.
-3. Deploy lên Vercel (mục dưới) và đặt 2 biến môi trường.
+2. Chạy `setup()` trong Apps Script. Sheet mới: mở trang web → **Đăng ký → Tạo nhà mới**.
+   Nâng cấp từ bản một nhà: làm theo mục "Triển khai lên production" trong
+   [docs/v2.0/multi-house-accounts-plan.md](docs/v2.0/multi-house-accounts-plan.md) (chạy `migrate()`).
+3. Deploy lên Vercel (mục dưới) và đặt 3 biến môi trường.
 4. Mở trang web, đăng nhập.
 
 ## Deploy lên Vercel
@@ -40,7 +44,9 @@ Site tĩnh + một Vercel function (`api/pf.js`), không cần build.
 2. **Framework Preset:** Other. **Root Directory:** để trống (gốc repo).
 3. **Settings → Environment Variables** (Production + Preview):
    - `APPS_SCRIPT_URL` — URL Web app Apps Script
-   - `APPS_TOKEN` — đúng giá trị `TOKEN` trong Script Properties
+   - `APPS_TOKEN` — đúng giá trị `TOKEN` trong Script Properties (chuỗi ngẫu nhiên ≥ 32 ký tự)
+   - `PASSWORD_PEPPER` — chuỗi bí mật ngẫu nhiên ≥ 32 ký tự để băm mật khẩu (không đổi sau khi đã có người dùng, nếu đổi mọi người phải được đặt lại mật khẩu).
+     Sinh bằng: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`
 4. **Deploy** (hoặc **Redeploy** sau khi thêm biến). CLI: `npx vercel --prod`.
 
 URL Apps Script và mã chung chỉ nằm ở server Vercel, không gửi xuống trình duyệt.
