@@ -195,3 +195,14 @@ test('sendTest: báo rõ số thiết bị gửi được, lỗi gửi và đăn
   assert.strictEqual(r.removed, 1);
   assert.deepStrictEqual(r.errors, ['403']);
 });
+
+test('sendTest: VAPID_SUBJECT sai (thiếu mailto:) báo push_bad_config, không ném lỗi', async () => {
+  const wp = require('web-push');
+  const k = wp.generateVAPIDKeys();
+  process.env.VAPID_PUBLIC_KEY = k.publicKey; process.env.VAPID_PRIVATE_KEY = k.privateKey; process.env.VAPID_SUBJECT = 'email-khong-co-mailto@x.vn';
+  push.setSender(null); // dùng bộ gửi thật
+  const gas = async (b) => (b.action === 'push_list' ? { ok: true, subs: [{ username: 'hiendc', endpoint: 'https://web.push.apple.com/x', p256dh: 'a', auth: 'b' }] } : { ok: true });
+  const r = await push.sendTest(gas, 'hiendc', 'basic');
+  assert.strictEqual(r.ok, false);
+  assert.strictEqual(r.error, 'push_bad_config');
+});

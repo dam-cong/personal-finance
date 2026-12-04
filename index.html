@@ -921,6 +921,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
                 <div class="hidden" id="notifTests">
                   <button class="arow flat" id="btnNotifTest" type="button"><span class="aic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></span><span class="atx">Kiểm tra thông báo<small>Gửi một thông báo thử tới điện thoại</small></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
                   <div class="ntests"><button class="pill ntest" data-kind="spend" type="button">Thử: khoản chi mới</button><button class="pill ntest" data-kind="habit" type="button">Thử: nhắc việc</button></div>
+                  <button class="pill" id="btnLocalTest" type="button">Thử hiện thông báo ngay tại máy này</button>
                 </div>
                 <button class="btn withic hidden" id="btnNotifOn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Bật thông báo</button>
                 <div class="syncinfo" id="notifInfo"></div>
@@ -1154,6 +1155,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
       unknown_action: 'Apps Script chưa cập nhật: hãy dán Code.gs mới và deploy phiên bản mới.',
       unauthorized: 'Phiên đăng nhập đã hết hạn.',
       push_not_configured: 'Máy chủ chưa cấu hình khoá thông báo (VAPID) trên Vercel.',
+      push_bad_config: 'Khoá thông báo trên Vercel không hợp lệ: VAPID_SUBJECT phải dạng mailto:email@của-bạn.com (hoặc https://…), VAPID_PUBLIC_KEY và VAPID_PRIVATE_KEY phải là một cặp đúng.',
       no_api: 'Không gọi được /api/pf. Hãy chạy bằng "npx vercel dev" hoặc dùng bản đã deploy.',
       network: 'Mất kết nối mạng, thử lại sau.',
       too_many: 'Thử quá nhiều lần, hãy đợi ít phút rồi thử lại.',
@@ -2614,14 +2616,24 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   // Gửi thử: nút lớn = thông báo chung; hai nút nhỏ = đúng mẫu thông báo khoản chi / nhắc việc (kèm nội dung mẫu)
   function sendTestPush(kind, btn) {
     btn.disabled = true;
-    call({ action: 'push_test', kind: kind }).then(function (d) {
+    notice('Hãy thoát app ra màn hình chính ngay. Khoảng 5 giây nữa thông báo sẽ được gửi.');
+    call({ action: 'push_test', kind: kind, delay: true }).then(function (d) {
       if (d && d.sent > 0) { notice('Đã gửi tới ' + d.sent + ' thiết bị. Nếu chưa thấy, hãy thoát app ra màn hình chính và kiểm tra chế độ Tập trung/Không làm phiền.'); return; }
       if (d && d.removed > 0) { notice('Đăng ký thông báo của điện thoại đã hết hạn. Trên điện thoại hãy Tắt rồi Bật lại thông báo.'); return; }
-      notice('Máy chủ chưa gửi được thông báo' + (d && d.errors && d.errors.length ? ' (mã lỗi ' + d.errors[0] + ')' : '') + '. Trên điện thoại hãy Tắt rồi Bật lại thông báo.');
+      var code = d && d.errors && d.errors[0];
+      if (code === '401' || code === '403') notice('Dịch vụ thông báo từ chối (mã ' + code + '): khoá VAPID đã đổi hoặc sai so với lúc bật. Trên điện thoại hãy Tắt rồi Bật lại thông báo.');
+      else notice('Máy chủ chưa gửi được thông báo' + (code ? ' (mã lỗi ' + code + ')' : '') + '. Trên điện thoại hãy Tắt rồi Bật lại thông báo.');
     })
       .catch(function (e) { notice(e.message === 'not_found' ? 'Chưa có điện thoại nào bật thông báo. Hãy bật trên điện thoại trước.' : friendly(e.message)); })
       .then(function () { setTimeout(function () { btn.disabled = false; }, 1500); });
   }
+  $('btnLocalTest').addEventListener('click', function () {
+    if (!('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.ready.then(function (r) {
+      notice('Hãy thoát app ra màn hình chính ngay. Khoảng 5 giây nữa sẽ có thông báo thử.');
+      (r.active || navigator.serviceWorker.controller).postMessage({ type: 'local-test', delay: 5000 });
+    }).catch(function () {});
+  });
   $('btnNotifTest').addEventListener('click', function () { sendTestPush('basic', this); });
   document.querySelectorAll('.ntest').forEach(function (b) {
     b.addEventListener('click', function () { sendTestPush(b.dataset.kind, b); });

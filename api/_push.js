@@ -19,11 +19,15 @@ function configured() {
 
 // Gửi thật qua web-push; trả 'ok' | 'gone' (đăng ký đã chết, nên xoá) | 'error'.
 async function realSender(sub, payload) {
-  if (!webpush) webpush = require('web-push');
-  if (!inited) {
-    const c = config();
-    webpush.setVapidDetails(c.subject, c.pub, c.priv);
-    inited = true;
+  try {
+    if (!webpush) webpush = require('web-push');
+    if (!inited) {
+      const c = config();
+      webpush.setVapidDetails(c.subject, c.pub, c.priv); // ném lỗi nếu subject không phải mailto:/https:// hoặc khoá sai
+      inited = true;
+    }
+  } catch (e) {
+    return 'error:vapid_config';
   }
   try {
     await webpush.sendNotification(
@@ -116,13 +120,16 @@ function testPayload(kind, user) {
 }
 
 // Gửi thử tới các thiết bị của chính người dùng (kind: basic | spend | habit).
-async function sendTest(gas, user, kind) {
+async function sendTest(gas, user, kind, delayMs) {
   if (!configured()) return { ok: false, error: 'push_not_configured' };
+  const wait = Math.max(0, Math.min(Number(delayMs) || 0, 6000)); // cho người dùng kịp thoát app (iOS không hiện thông báo khi app đang mở)
+  if (wait) await new Promise(function (r) { setTimeout(r, wait); });
   const d = await gas({ action: 'push_list' });
   if (!d || !d.ok) return { ok: false, error: 'upstream_error' };
   const mine = (d.subs || []).filter(function (s) { return String(s.username).toLowerCase() === String(user).toLowerCase(); });
   if (!mine.length) return { ok: false, error: 'not_found' };
   const r = await deliver(gas, mine, testPayload(kind, user));
+  if (!r.sent && r.errors.length && r.errors.every(function (c) { return c === 'vapid_config'; })) return { ok: false, error: 'push_bad_config' };
   return { ok: true, sent: r.sent, removed: r.removed, errors: r.errors };
 }
 

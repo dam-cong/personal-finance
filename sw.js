@@ -1,6 +1,6 @@
 // Service worker: để mở được app khi mất mạng. Network-first nên online luôn là bản mới nhất,
 // cập nhật code không cần người dùng cài lại. Không bao giờ cache /api/pf (dữ liệu và phiên đăng nhập).
-const CACHE = 'famfin-shell-v5';
+const CACHE = 'famfin-shell-v6';
 const SHELL = ['/', '/parser.js', '/habits.js', '/md.js','/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -50,6 +50,15 @@ self.addEventListener('push', (e) => {
     }),
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => cs.forEach((c) => c.postMessage({ type: 'push' }))),
   ]));
+});
+
+// Thử hiện thông báo ngay tại máy (không qua máy chủ/Apple): phân biệt lỗi cài đặt iPhone với lỗi gửi push.
+self.addEventListener('message', (e) => {
+  const m = e.data || {};
+  if (m.type !== 'local-test') return;
+  e.waitUntil(new Promise((resolve) => setTimeout(resolve, Math.min(Number(m.delay) || 0, 8000))).then(() =>
+    self.registration.showNotification('Thông báo thử (tại máy)', { body: 'Nếu bạn thấy dòng này thì iPhone đã cho phép hiện thông báo 👍', icon: '/icons/icon-192.png', tag: 'local-test' })
+  ));
 });
 
 self.addEventListener('notificationclick', (e) => {

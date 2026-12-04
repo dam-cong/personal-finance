@@ -312,7 +312,7 @@ async function handler(req, res) {
       return fin(d, null);
     }
     if (b.action === 'push_test') {
-      const d = await push.sendTest(gas, sess.u, b.kind === 'spend' || b.kind === 'habit' ? b.kind : 'basic');
+      const d = await push.sendTest(gas, sess.u, b.kind === 'spend' || b.kind === 'habit' ? b.kind : 'basic', b.delay ? 5000 : 0);
       return send(res, d.ok ? 200 : (d.error === 'not_found' ? 404 : 400), d);
     }
     return send(res, 400, { ok: false, error: 'unknown_action' });
