@@ -2614,7 +2614,11 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   // Gửi thử: nút lớn = thông báo chung; hai nút nhỏ = đúng mẫu thông báo khoản chi / nhắc việc (kèm nội dung mẫu)
   function sendTestPush(kind, btn) {
     btn.disabled = true;
-    call({ action: 'push_test', kind: kind }).then(function () { notice('Đã gửi, chờ vài giây để thông báo hiện lên.'); })
+    call({ action: 'push_test', kind: kind }).then(function (d) {
+      if (d && d.sent > 0) { notice('Đã gửi tới ' + d.sent + ' thiết bị. Nếu chưa thấy, hãy thoát app ra màn hình chính và kiểm tra chế độ Tập trung/Không làm phiền.'); return; }
+      if (d && d.removed > 0) { notice('Đăng ký thông báo của điện thoại đã hết hạn. Trên điện thoại hãy Tắt rồi Bật lại thông báo.'); return; }
+      notice('Máy chủ chưa gửi được thông báo' + (d && d.errors && d.errors.length ? ' (mã lỗi ' + d.errors[0] + ')' : '') + '. Trên điện thoại hãy Tắt rồi Bật lại thông báo.');
+    })
       .catch(function (e) { notice(e.message === 'not_found' ? 'Chưa có điện thoại nào bật thông báo. Hãy bật trên điện thoại trước.' : friendly(e.message)); })
       .then(function () { setTimeout(function () { btn.disabled = false; }, 1500); });
   }

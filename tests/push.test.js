@@ -183,3 +183,15 @@ test('/api/pf: push_subscribe chỉ nhận từ thiết bị di động và gắ
   r = await callHandler(pf, { method: 'POST', body: { action: 'push_key' }, headers: auth });
   assert.strictEqual(r.body.key, 'BPublicKeyForTest');
 });
+
+test('sendTest: báo rõ số thiết bị gửi được, lỗi gửi và đăng ký đã chết', async () => {
+  const subs = [{ username: 'hiendc', endpoint: 'ok1', spend: true, habit: true }, { username: 'hiendc', endpoint: 'gone1' }, { username: 'hiendc', endpoint: 'bad1' }];
+  const gas = async (b) => (b.action === 'push_list' ? { ok: true, subs } : { ok: true });
+  process.env.VAPID_PUBLIC_KEY = 'a'; process.env.VAPID_PRIVATE_KEY = 'b'; process.env.VAPID_SUBJECT = 'mailto:x@y.z';
+  push.setSender(async (s) => (s.endpoint === 'ok1' ? 'ok' : s.endpoint === 'gone1' ? 'gone' : 'error:403'));
+  const r = await push.sendTest(gas, 'hiendc', 'basic');
+  push.setSender(null);
+  assert.strictEqual(r.sent, 1);
+  assert.strictEqual(r.removed, 1);
+  assert.deepStrictEqual(r.errors, ['403']);
+});

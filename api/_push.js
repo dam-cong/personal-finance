@@ -33,7 +33,8 @@ async function realSender(sub, payload) {
     );
     return 'ok';
   } catch (e) {
-    return e && (e.statusCode === 404 || e.statusCode === 410) ? 'gone' : 'error';
+    if (e && (e.statusCode === 404 || e.statusCode === 410)) return 'gone';
+    return 'error:' + ((e && (e.statusCode || e.code)) || 'unknown'); // chỉ mã lỗi, không ghi nội dung
   }
 }
 let sender = realSender;
@@ -45,12 +46,14 @@ function todayVN(now) { return new Date((now == null ? Date.now() : now) + 7 * 3
 // Gửi tới danh sách đăng ký, tự xoá những đăng ký đã chết. Trả về { sent, removed }.
 async function deliver(gas, subs, payload, onOk) {
   let sent = 0, removed = 0;
+  const errors = [];
   await Promise.all(subs.map(async function (s) {
     const r = await sender(s, payload);
     if (r === 'ok') { sent++; if (onOk) await onOk(s); }
     else if (r === 'gone') { removed++; try { await gas({ action: 'push_remove', endpoint: s.endpoint }); } catch (e) { /* bỏ qua */ } }
+    else { const code = String(r).replace(/^error:?/, '') || 'unknown'; errors.push(code); console.error('[push] gửi lỗi, mã:', code); }
   }));
-  return { sent: sent, removed: removed };
+  return { sent: sent, removed: removed, errors: errors };
 }
 
 // Có khoản chi mới: báo cho người KHÁC trong CÙNG NHÀ (đã bật "khoản chi mới"). Thiếu houseId thì không gửi ai
@@ -120,7 +123,7 @@ async function sendTest(gas, user, kind) {
   const mine = (d.subs || []).filter(function (s) { return String(s.username).toLowerCase() === String(user).toLowerCase(); });
   if (!mine.length) return { ok: false, error: 'not_found' };
   const r = await deliver(gas, mine, testPayload(kind, user));
-  return { ok: true, sent: r.sent };
+  return { ok: true, sent: r.sent, removed: r.removed, errors: r.errors };
 }
 
 module.exports = { configured, config, notifySpend, runReminder, sendTest, setSender, todayVN };
