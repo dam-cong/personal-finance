@@ -172,7 +172,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   .layout { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .panel { display: none; min-width: 0; min-height: 0; flex-direction: column; background: var(--card);
            border-radius: 28px 28px 0 0; box-shadow: var(--shadow); overflow: hidden; }
-  #main[data-tab="chat"] #chatPanel, #main[data-tab="dash"] #dashPanel, #main[data-tab="habit"] #habitPanel, #main[data-tab="pray"] #prayPanel { display: flex; }
+  #main[data-tab="chat"] #chatPanel, #main[data-tab="dash"] #dashPanel, #main[data-tab="habit"] #habitPanel, #main[data-tab="pray"] #prayPanel, #main[data-tab="acct"] #acctPanel { display: flex; }
 
   /* thanh gọn (chỉ mobile): header gradient, tab chuyển nằm ở thanh dưới (.bnav) */
   .mbar { display: none; flex: none; flex-direction: column; color: #fff; position: relative; overflow: hidden;
@@ -296,8 +296,8 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   .send:active { transform: scale(.92); }
 
   /* ---------- dashboard ---------- */
-  #dash, #habit, #pray { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; overscroll-behavior: contain; }
-  #dash > *, #habit > *, #pray > * { flex: none; }
+  #dash, #habit, #pray, #acct { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; overscroll-behavior: contain; }
+  #dash > *, #habit > *, #pray > *, #acct > * { flex: none; }
   .seg { display: flex; background: var(--soft); border-radius: 9999px; padding: 4px; gap: 2px; }
   .seg button { flex: 1; border: 0; background: transparent; border-radius: 9999px; padding: 9px 4px; font-size: 14px; font-weight: 700; color: var(--muted); transition: background .15s, color .15s; }
   .seg button.active { background: var(--card); color: var(--primary); box-shadow: 0 2px 8px -2px rgba(15,23,42,.25); }
@@ -361,6 +361,42 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   /* ---------- cầu nguyện ---------- */
   #pray { gap: 14px; }
   .phead h2 { margin: 0; font-size: 22px; }
+  /* ---------- tài khoản ---------- */
+  .ahero { position: relative; overflow: hidden; border-radius: 24px; color: #fff; padding: 16px; display: flex; align-items: center; gap: 14px;
+           background: linear-gradient(135deg, var(--primary), var(--primary-dark)); box-shadow: 0 14px 28px -16px var(--primary); }
+  .ahero::after { content: ""; position: absolute; width: 150px; height: 150px; right: -40px; top: -70px; border-radius: 50%; background: rgba(255,255,255,.1); pointer-events: none; }
+  .ahero .av { width: 58px; height: 58px; font-size: 24px; flex: none; border: 2px solid #fff; }
+  .ahero .atx { flex: 1; min-width: 0; position: relative; }
+  .ahero b { display: block; font-size: 19px; word-break: break-word; }
+  .ahero small { display: block; font-size: 13px; opacity: .88; margin-top: 2px; word-break: break-word; }
+  .arole { position: relative; flex: none; font-size: 12px; font-weight: 800; padding: 5px 11px; border-radius: 9999px; background: rgba(255,255,255,.2); }
+  .arole:empty { display: none; }
+  .agroup { display: flex; flex-direction: column; gap: 8px; }
+  .agroup > .atitle { font-size: 12px; font-weight: 800; color: var(--muted); padding-left: 6px; letter-spacing: .04em; text-transform: uppercase; }
+  .acard { background: var(--soft); border-radius: 24px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .acard .themeseg { background: var(--card); }
+  .aline { display: flex; align-items: center; gap: 12px; padding: 0 2px; }
+  .atx { flex: 1; min-width: 0; font-weight: 700; font-size: 15px; }
+  .atx small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 1px; line-height: 1.35; }
+  .aic { flex: none; width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); }
+  .alist { padding: 6px; gap: 0; }
+  .arow { width: 100%; border: 0; background: transparent; color: var(--text); text-align: left; display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 18px; transition: background .12s; }
+  .alist .arow + .arow { border-top: 1px solid var(--line); border-radius: 0; }
+  .arow:active { background: var(--card); }
+  .arow.flat { background: var(--card); }
+  .arow .chev { flex: none; color: var(--muted); }
+  .arow.danger { color: var(--danger); }
+  .arow.danger .aic { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+  .nrow { display: flex; align-items: center; gap: 12px; padding: 10px 10px; border-radius: 16px; background: var(--card); margin-top: 0; cursor: pointer; }
+  #notifOn { display: flex; flex-direction: column; gap: 8px; }
+  #notifTests { display: flex; flex-direction: column; gap: 8px; }
+  .alink { border: 0; background: transparent; font-size: 13px; font-weight: 700; padding: 6px 4px; text-align: left; color: var(--muted); }
+  .alink.danger { color: var(--danger); }
+  .atx small:empty { display: none; }
+  #acct .hidden { display: none !important; }
+  .ahero .atx small { color: #fff; }
+  .acard .pill { background: var(--card); }
+  .acenter { text-align: center; padding-bottom: 4px; }
   .phead p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
   .pcard { width: 100%; border: 0; text-align: left; color: #fff; border-radius: 24px; padding: 18px; display: flex; align-items: center; gap: 14px;
            background: linear-gradient(135deg, var(--primary), var(--primary-dark)); box-shadow: 0 14px 28px -16px var(--primary); transition: transform .12s; }
@@ -591,7 +627,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     .composer { padding-bottom: 10px; }
     .send { width: 52px; height: 52px; }
     .seg button { padding: 11px 4px; }
-    #dash, #habit, #pray { padding-bottom: 20px; }
+    #dash, #habit, #pray, #acct { padding-bottom: 20px; }
     #toast { bottom: calc(150px + var(--safe-b)); }
     .kb #toast { bottom: 84px; }
 
@@ -621,7 +657,8 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     .layout { grid-template-columns: 440px minmax(0, 1fr); gap: 20px; }
     .panel { display: flex !important; border-radius: 28px; }
     /* cột phải chuyển qua lại giữa Thống kê và Hằng ngày */
-    #main[data-right="habit"] #dashPanel, #main[data-right="pray"] #dashPanel { display: none !important; }
+    #main[data-right="habit"] #dashPanel, #main[data-right="pray"] #dashPanel, #main[data-right="acct"] #dashPanel { display: none !important; }
+    #main:not([data-right="acct"]) #acctPanel { display: none !important; }
     #main:not([data-right="habit"]) #habitPanel { display: none !important; }
     #main:not([data-right="pray"]) #prayPanel { display: none !important; }
     .rsw { display: flex !important; }
@@ -740,37 +777,6 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     </form>
     <div class="err" id="houseErr" role="alert"></div>
   </div>
-  <div class="gcard hidden" id="acctForm">
-    <img src="icons/icon-192.png" alt="">
-    <h2>Tài khoản</h2>
-    <p>Đang đăng nhập: <b id="acctName"></b></p>
-    <div class="field"><label>Giao diện</label>
-      <div class="themeseg" id="themeSeg">
-        <button type="button" data-t="auto">Tự động</button><button type="button" data-t="light">Sáng</button><button type="button" data-t="dark">Tối</button>
-      </div></div>
-    <div class="syncinfo" id="syncInfo"></div>
-    <div class="nudge hidden" id="pwNudge">Mật khẩu của bạn còn yếu, nên đổi sang mật khẩu mới (từ 8 ký tự).</div>
-    <button class="btn withic hidden" id="btnInstall" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Cài app lên màn hình chính</button>
-    <div class="syncinfo hidden" id="installHint">Cài app: bấm nút Chia sẻ trong Safari rồi chọn “Thêm vào MH chính”.</div>
-    <div class="notif hidden" id="notifBox">
-      <div class="field"><label id="notifTitle">Thông báo trên thiết bị này</label></div>
-      <div class="hidden" id="notifOn">
-        <div class="trow"><span>Khoản chi mới của người khác</span><label class="sw"><input type="checkbox" id="swSpend" aria-label="Thông báo khoản chi mới"><i></i></label></div>
-        <div class="trow"><span>Nhắc việc hằng ngày lúc 20:00</span><label class="sw"><input type="checkbox" id="swHabit" aria-label="Nhắc việc hằng ngày"><i></i></label></div>
-        <div class="nbtns"><button class="link danger" id="btnNotifOff" type="button">Tắt thông báo trên thiết bị này</button></div>
-      </div>
-      <div class="notif hidden" id="notifTests">
-        <button class="btn withic" id="btnNotifTest" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Kiểm tra thông báo</button>
-        <div class="ntests"><button class="pill ntest" data-kind="spend" type="button">Thử: khoản chi mới</button><button class="pill ntest" data-kind="habit" type="button">Thử: nhắc việc</button></div>
-      </div>
-      <button class="btn withic hidden" id="btnNotifOn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Bật thông báo</button>
-      <div class="syncinfo" id="notifInfo"></div>
-    </div>
-    <button class="btn withic" id="acctHouse" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>Nhà của bạn</button>
-    <button class="btn withic" id="acctPw" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Đổi mật khẩu</button>
-    <button class="btn danger withic" id="acctLogout" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>Đăng xuất</button>
-    <button class="link back withic" id="acctCancel" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Quay lại</button>
-  </div>
 </div>
 
 <!-- Ứng dụng -->
@@ -882,6 +888,60 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
             <button class="pcard" id="prayConfess" type="button"><span class="pic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></span><span class="ptx"><b>Xét mình xưng tội</b><small>Hướng dẫn xét mình trước khi xưng tội</small></span><span class="chev"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
           </div>
         </section>
+
+        <section class="panel" id="acctPanel" aria-label="Tài khoản">
+          <div id="acct">
+            <div class="ahero">
+              <span class="av" id="acctAv"></span>
+              <div class="atx"><b id="acctName"></b><small id="acctHouseName"></small></div>
+              <span class="arole" id="acctRole"></span>
+            </div>
+            <div class="nudge hidden" id="pwNudge">Mật khẩu của bạn còn yếu, nên đổi sang mật khẩu mới (từ 8 ký tự).</div>
+
+            <div class="agroup">
+              <div class="atitle">Hiển thị</div>
+              <div class="acard">
+                <div class="aline"><span class="aic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="atx">Giao diện<small>Sáng, tối hoặc theo máy</small></span></div>
+                <div class="themeseg" id="themeSeg">
+                  <button type="button" data-t="auto">Tự động</button><button type="button" data-t="light">Sáng</button><button type="button" data-t="dark">Tối</button>
+                </div>
+                <button class="arow flat hidden" id="btnInstall" type="button"><span class="aic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span><span class="atx">Cài app lên màn hình chính<small>Mở nhanh như một ứng dụng</small></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+                <div class="syncinfo hidden" id="installHint">Cài app: bấm nút Chia sẻ trong Safari rồi chọn “Thêm vào MH chính”.</div>
+              </div>
+            </div>
+
+            <div class="agroup hidden" id="notifGroup">
+              <div class="atitle">Thông báo</div>
+              <div class="acard notif" id="notifBox">
+                <div class="aline"><span class="aic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="atx"><span id="notifTitle">Thông báo trên thiết bị này</span><small id="notifSub"></small></span></div>
+                <div class="hidden" id="notifOn">
+                  <label class="nrow"><span class="atx">Khoản chi mới<small>Khi người khác trong nhà ghi chi tiêu</small></span><span class="sw"><input type="checkbox" id="swSpend" aria-label="Thông báo khoản chi mới"><i></i></span></label>
+                  <label class="nrow"><span class="atx">Nhắc việc hằng ngày<small>Nhắc lúc 20:00 nếu còn việc chưa tích</small></span><span class="sw"><input type="checkbox" id="swHabit" aria-label="Nhắc việc hằng ngày"><i></i></span></label>
+                </div>
+                <div class="hidden" id="notifTests">
+                  <button class="arow flat" id="btnNotifTest" type="button"><span class="aic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></span><span class="atx">Kiểm tra thông báo<small>Gửi một thông báo thử tới điện thoại</small></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+                  <div class="ntests"><button class="pill ntest" data-kind="spend" type="button">Thử: khoản chi mới</button><button class="pill ntest" data-kind="habit" type="button">Thử: nhắc việc</button></div>
+                </div>
+                <button class="btn withic hidden" id="btnNotifOn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Bật thông báo</button>
+                <div class="syncinfo" id="notifInfo"></div>
+                <button class="alink danger hidden" id="btnNotifOff" type="button">Tắt thông báo trên thiết bị này</button>
+              </div>
+            </div>
+
+            <div class="agroup">
+              <div class="atitle">Nhà &amp; bảo mật</div>
+              <div class="acard alist">
+                <button class="arow" id="acctHouse" type="button"><span class="aic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></span><span class="atx">Nhà của bạn<small>Mã nhà, thành viên, cấu hình</small></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+                <button class="arow" id="acctPw" type="button"><span class="aic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="atx">Đổi mật khẩu<small>Các thiết bị khác sẽ bị đăng xuất</small></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+              </div>
+            </div>
+
+            <div class="acard alist">
+              <button class="arow danger" id="acctLogout" type="button"><span class="aic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></span><span class="atx">Đăng xuất</span></button>
+            </div>
+            <div class="syncinfo acenter" id="syncInfo"></div>
+          </div>
+        </section>
       </div>
     </div>
   </main>
@@ -892,7 +952,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     <button type="button" data-tab="habit"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>Hằng ngày</button>
     <button type="button" data-tab="dash" class="active"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span>Thống kê</button>
     <button type="button" data-tab="pray"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c1.7 2 2.5 3.4 2.5 4.6a2.5 2.5 0 0 1-5 0c0-1.2.8-2.6 2.5-4.6z"/><rect x="8" y="11" width="8" height="10" rx="1.6"/><path d="M5.5 21h13"/></svg></span>Cầu nguyện</button>
-    <button type="button" id="navMe"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Tài khoản</button>
+    <button type="button" data-tab="acct"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Tài khoản</button>
   </nav>
 
 </div>
@@ -1185,6 +1245,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
 
   /* ---------- Màn hình ---------- */
   function show(screen) { // login | reg | regdone | acct | pw | house | app
+    if (screen === 'acct') { state.tab = 'acct'; screen = 'app'; } // Tài khoản là một tab của app
     var gate = screen !== 'app';
     $('gate').classList.toggle('hidden', !gate);
     $('gate').classList.toggle('cfgmode', ['pw', 'house', 'reg'].indexOf(screen) >= 0);
@@ -1194,7 +1255,6 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     $('houseForm').classList.toggle('hidden', screen !== 'house');
     $('shell').classList.toggle('hidden', gate);
     $('loginForm').classList.toggle('hidden', screen !== 'login');
-    $('acctForm').classList.toggle('hidden', screen !== 'acct');
     if (screen === 'app') {
       $('hHello').textContent = 'Chào ' + state.user + ' 👋';
       $('btnUser').textContent = $('btnUserM').textContent = initial(state.user);
@@ -1229,18 +1289,22 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     $('acctPw').classList.toggle('hidden', demoOn);
     $('pwNudge').classList.toggle('hidden', demoOn || !store.get('pf_nudge'));
   }
-  function openAcct() {
+  function openAcct() { gotoTab('acct'); }
+  function fillAcct() {
     updateAcctButtons(); renderInstall(); renderNotif();
     $('acctName').textContent = state.user;
+    $('acctHouseName').textContent = (state.config && state.config.household_name) || '';
+    $('acctAv').textContent = initial(state.user); $('acctAv').style.background = avatarBg(state.user);
+    $('acctRole').textContent = demoOn ? 'Chế độ trải nghiệm' : (state.role === 'owner' ? 'Chủ nhà' : 'Thành viên');
     $('syncInfo').textContent = state.lastSync ? 'Đồng bộ lần cuối: ' + timeLabel(state.lastSync) + ' ' + dayLabel(state.lastSync).slice(0, 5) : '';
-    show('acct');
   }
   function switchTab(t) {
     state.tab = t;
     $('main').dataset.tab = t;
-    if (t === 'dash' || t === 'habit' || t === 'pray') $('main').dataset.right = t; // desktop: cột phải
+    if (t === 'dash' || t === 'habit' || t === 'pray' || t === 'acct') $('main').dataset.right = t; // desktop: cột phải
     document.querySelectorAll('.bnav button[data-tab]').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === t); });
     if (t === 'chat') scrollChat();
+    if (t === 'acct') fillAcct();
   }
   function renderAll(scroll) {
     $('dash').classList.toggle('loading', state.loading && !state.items.length);
@@ -1859,7 +1923,6 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   document.querySelectorAll('.bnav button[data-tab]').forEach(function (b) {
     b.addEventListener('click', function () { tick(); gotoTab(b.dataset.tab); });
   });
-  $('navMe').addEventListener('click', function () { tick(); openAcct(); });
   // Vuốt ngang để chuyển tab (mobile); bỏ qua vùng tự cuộn ngang.
   var sx = 0, sy = 0, skip = false;
   $('main').addEventListener('touchstart', function (e) {
@@ -1870,7 +1933,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     if (skip || window.innerWidth >= 1024) return;
     var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
     if (Math.abs(dx) < 70 || Math.abs(dy) > 50) return;
-    var order = ['chat', 'habit', 'dash', 'pray'], at = order.indexOf(state.tab); // đúng thứ tự thanh dưới
+    var order = ['chat', 'habit', 'dash', 'pray', 'acct'], at = order.indexOf(state.tab); // đúng thứ tự thanh dưới
     var want = order[Math.max(0, Math.min(order.length - 1, at + (dx < 0 ? 1 : -1)))];
     if (want !== state.tab) gotoTab(want);
   }, { passive: true });
@@ -1915,7 +1978,6 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     }).then(function () { $('cfgBtn').disabled = false; $('cfgBtn').textContent = 'Lưu cấu hình'; });
   });
   $('btnUser').addEventListener('click', openAcct);
-  $('acctCancel').addEventListener('click', function () { show('app'); });
   $('acctLogout').addEventListener('click', function () { logout(''); });
 
   // Phiên thật nằm trong cookie HttpOnly; ở máy chỉ giữ cờ "đã đăng nhập" và tên để hiển thị
@@ -2184,7 +2246,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   // Bộ chuyển Thống kê | Hằng ngày | Cầu nguyện (chỉ hiện trên desktop, cột phải)
   function rswEl(active) {
     var seg = h('div', 'seg rsw');
-    [['dash', 'Thống kê'], ['habit', 'Hằng ngày'], ['pray', 'Cầu nguyện']].forEach(function (x) {
+    [['dash', 'Thống kê'], ['habit', 'Hằng ngày'], ['pray', 'Cầu nguyện'], ['acct', 'Tài khoản']].forEach(function (x) {
       var b = h('button', x[0] === active ? 'active' : '', x[1]); b.type = 'button';
       b.addEventListener('click', function () { if (x[0] !== active) gotoTab(x[0]); });
       seg.appendChild(b);
@@ -2463,6 +2525,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   });
   $('dash').insertBefore(rswEl('dash'), $('dash').firstChild);
   $('pray').insertBefore(rswEl('pray'), $('pray').firstChild);
+  $('acct').insertBefore(rswEl('acct'), $('acct').firstChild);
   attachPTR($('habit'));
 
   /* ---------- Thông báo đẩy (chỉ điện thoại / máy tính bảng) ---------- */
@@ -2487,10 +2550,11 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
       .then(function () { store.set('pf_push', JSON.stringify(prefs)); });
   }
   function renderNotif() {
-    if (demoOn) { $('notifBox').classList.add('hidden'); return Promise.resolve(); }
+    if (demoOn) { $('notifGroup').classList.add('hidden'); return Promise.resolve(); }
     var mobile = isMobileDevice();
     var info = $('notifInfo');
-    $('notifBox').classList.remove('hidden');
+    $('notifGroup').classList.remove('hidden');
+    $('btnNotifOff').classList.add('hidden');
     $('notifOn').classList.add('hidden'); $('btnNotifOn').classList.add('hidden'); $('notifTests').classList.add('hidden'); info.textContent = '';
     if (!mobile) { // website trên máy tính không bật thông báo cho chính nó, chỉ gửi thử tới điện thoại đã bật
       $('notifTitle').textContent = 'Thông báo trên điện thoại';
@@ -2514,7 +2578,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
       var saved = null;
       try { saved = JSON.parse(store.get('pf_push') || 'null'); } catch (e) {}
       $('swSpend').checked = saved ? !!saved.spend : true; $('swHabit').checked = saved ? !!saved.habit : true;
-      $('notifOn').classList.remove('hidden'); $('notifTests').classList.remove('hidden');
+      $('notifOn').classList.remove('hidden'); $('notifTests').classList.remove('hidden'); $('btnNotifOff').classList.remove('hidden');
       return call({ action: 'push_get', endpoint: sub.endpoint }).then(function (d) {
         $('swSpend').checked = !!d.spend; $('swHabit').checked = !!d.habit;
         store.set('pf_push', JSON.stringify({ spend: !!d.spend, habit: !!d.habit }));
@@ -2569,7 +2633,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
     var m = ev.data || {};
     if (m.type === 'push' && state.session) { refresh(true); if (hs.loaded) loadHabits(); }
     if (m.type === 'go' && state.session) {
-      var g = /[?&]go=(chat|dash|habit|pray)/.exec(m.url || '');
+      var g = /[?&]go=(chat|dash|habit|pray|acct)/.exec(m.url || '');
       if (g) { show('app'); gotoTab(g[1]); }
     }
   });
@@ -2870,7 +2934,7 @@ try { if (navigator.standalone || matchMedia('(display-mode: standalone)').match
   /* ---------- Khởi động ---------- */
   state.session = store.get('pf_session') === '1' ? '1' : ''; state.user = store.get('pf_user'); // phiên bản cũ lưu mã trong máy: bỏ, bắt đăng nhập lại
   state.lastSync = +store.get('pf_sync') || 0;
-  var goMatch = /[?&]go=(chat|dash|habit|pray)/.exec(location.search); // lối tắt từ icon app / thông báo
+  var goMatch = /[?&]go=(chat|dash|habit|pray|acct)/.exec(location.search); // lối tắt từ icon app / thông báo
   if (goMatch) state.tab = goMatch[1];
   loadQueue(); loadHabitCache();
   applyTheme(store.get('pf_theme'));
